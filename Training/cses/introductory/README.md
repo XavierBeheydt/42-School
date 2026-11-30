@@ -1,5 +1,7 @@
 # CSES Introductory Problems
 
+**English** · [Français](README.fr.md)
+
 Source: [CSES Problem Set](https://cses.fi/problemset/) · Week: S1 · Level: ★
 
 ## Statement
