@@ -14,7 +14,7 @@ Entraînement sur téléphone : le notebook `notebook.md`, en français et en an
 
 ## Compiler et tester
 
-Lance la [moulinette](../../../.agents/skills/moulinette/SKILL.md) : `scripts/moulinette.sh Training/learncpp/s1-references`.
+Depuis la racine du repo : `scripts/moulinette.sh Training/learncpp/s1-references` (les mêmes vérifications que la CI).
 Extraits : `c++ -std=c++23 -Wall -Wextra -Werror fichier.cpp`.
 
 ## Notes

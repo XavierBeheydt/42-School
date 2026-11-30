@@ -12,7 +12,7 @@ Code: implement `references.hpp` in `references.cpp`: swap two `int` through ref
 
 ## Build and test
 
-Run the [moulinette](../../../.agents/skills/moulinette/SKILL.md): `scripts/moulinette.sh Training/learncpp/s1-references`.
+From the repository root: `scripts/moulinette.sh Training/learncpp/s1-references` (the same checks as the CI).
 Snippets: `c++ -std=c++23 -Wall -Wextra -Werror file.cpp`.
 
 ## Notes
