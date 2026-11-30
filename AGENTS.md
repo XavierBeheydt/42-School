@@ -62,7 +62,8 @@ opened by the agent with the statement summary, the source and a checklist.
    and marks it ready again. OK: the learner squash-merges, ticks the
    week's issue and marks the exercise ✅ in the index.
 
-Run the moulinette locally with `scripts/moulinette.sh [folder…]`.
+Run the moulinette locally with the [moulinette](.agents/skills/moulinette/SKILL.md)
+skill.
 
 ## Tests and lint, by level
 
@@ -110,3 +111,11 @@ one, a few days after (at the Saturday review or the next week):
 - The learner starts from an empty folder: the branch removes the previous
   code (git history keeps it), the README Notes stay and are completed.
 - The index keeps the best clean grade; the retry PR links the previous one.
+
+## Skills
+
+Procedures live in `.agents/skills/<name>/SKILL.md`; use the matching one
+instead of improvising the command:
+
+- [moulinette](.agents/skills/moulinette/SKILL.md): run the exercise checks
+  locally, on given folders or on what changed.
