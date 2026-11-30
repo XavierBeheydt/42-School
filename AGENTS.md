@@ -79,5 +79,17 @@ from the agent's previous `REQUEST_CHANGES` reviews on the PR:
 Every attempt: one review, `APPROVE` if OK or `REQUEST_CHANGES` if KO, with
 the grid (correctness, memory and UB, idiom, notes, style), a grade out of
 100 and the attempt number. Label `correction: ok` or `correction: ko`; on
-KO, convert the PR back to draft. Never push to an exercise branch, never
+KO, convert the PR back to draft. A PR that reaches OK at the third attempt
+or later is OK **assisted**: say so in the review. Never push to an exercise branch, never
 merge. End every comment with the Claude Code footer.
+
+## Retry
+
+An exercise can be redone later to get a clean grade, typically an assisted
+one, a few days after (at the Saturday review or the next week):
+
+- New branch `ex/s<week>-<name>-r<n>` from `main` and a new draft PR, titled
+  `retry <n>:`; the attempt count restarts at 1.
+- The maintainer starts from an empty folder: the branch removes the previous
+  code (git history keeps it), the README Notes stay and are completed.
+- The index keeps the best clean grade; the retry PR links the previous one.
