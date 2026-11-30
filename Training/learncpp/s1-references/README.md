@@ -35,3 +35,31 @@ Snippets: `c++ -std=c++23 -Wall -Wextra -Werror file.cpp`.
 
 ## Notes
 
+In modern C++ contains two types of references:
+
+- `lvalue` references: short for "_left value_" or "_locator value_", is an expression that evaluates to an identifiable object of function (or bit-field).
+  ```c++
+  int x{ 5 };
+  int y{ x }; // this is a lvalue and since the language introduce constants its a modifiable lvalue
+  const int z{ y }; // here is the non-modifiable lvalue
+  constexpr int a{ z }; // non-modifiable lvalue too
+  ```
+
+- `rvalue` references: short for "_right value_", is an expression that is not an **lvalue**.
+  ```c++
+  int return5() { return 5; }
+
+  int x{ 5 }; // this is a rvalue;
+  const double d{ x }; // this is a lvalue;
+  int y{ return5(); // this is a rvalue
+  int z{ static_cast<int>(d); // this is a rvalue
+  ```
+  
+> [!TIP]
+- Lvalue expressions evaluate to an identifiable object.
+- Rvalue expressions evaluate to a value.
+
+> [!NOTE]:
+References can be named by **compound type**.
+Prior to C++11, there were only two possible value categories: `lvalue` and `rvalue`.
+In C++11, three additional value categories (`glvalue`, `prvalue`, and `xvalue`) were added to support a new feature called move semantics.
