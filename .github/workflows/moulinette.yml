@@ -25,3 +25,5 @@ jobs:
         run: |
           sudo ln -sf "$(command -v g++-14)" /usr/local/bin/c++
           scripts/moulinette.sh
+      - name: Check the notebooks
+        run: node tools/notebook/verify.js

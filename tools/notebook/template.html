@@ -1,0 +1,673 @@
+<title>@TITLE@</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: lab notebook, one reading column of cells, a sticky step rail on wide screens. */
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --ink: #1a2130; --muted: #5a6476; --line: #dbe1ea; --line-strong: #c3ccd9;
+  --accent: #2b59c3; --accent-soft: #e6edfb; --accent-ink: #ffffff;
+  --code-bg: #f0f3f8; --code-gutter: #e6eaf1;
+  --ok: #1d7f47; --ok-soft: #e3f4ea; --ko: #bf3328; --ko-soft: #fbe9e7; --warn: #9a6200; --warn-soft: #fbf0dc;
+  --syn-kw: #7a3eb1; --syn-type: #0f6e8c; --syn-str: #2f7d32; --syn-num: #b4461b; --syn-com: #7b8698; --syn-def: #1d4fb8; --syn-meta: #9a6200;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 10px; --fs: 1;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10141b; --surface: #161b24; --ink: #e3e8f0; --muted: #98a3b5; --line: #262e3b; --line-strong: #364152;
+  --accent: #7ea3ff; --accent-soft: #1c2840; --accent-ink: #0d1424;
+  --code-bg: #0e1218; --code-gutter: #131820;
+  --ok: #55c487; --ok-soft: #12291d; --ko: #ff7d70; --ko-soft: #321816; --warn: #e6a743; --warn-soft: #2e2311;
+  --syn-kw: #c79bff; --syn-type: #5fc8e6; --syn-str: #8fd18f; --syn-num: #ff9d6e; --syn-com: #6f7b8f; --syn-def: #8fb0ff; --syn-meta: #e6a743;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #10141b; --surface: #161b24; --ink: #e3e8f0; --muted: #98a3b5; --line: #262e3b; --line-strong: #364152;
+  --accent: #7ea3ff; --accent-soft: #1c2840; --accent-ink: #0d1424;
+  --code-bg: #0e1218; --code-gutter: #131820;
+  --ok: #55c487; --ok-soft: #12291d; --ko: #ff7d70; --ko-soft: #321816; --warn: #e6a743; --warn-soft: #2e2311;
+  --syn-kw: #c79bff; --syn-type: #5fc8e6; --syn-str: #8fd18f; --syn-num: #ff9d6e; --syn-com: #6f7b8f; --syn-def: #8fb0ff; --syn-meta: #e6a743;
+  color-scheme: dark; }
+
+/*@CMCSS@*/
+
+* { box-sizing: border-box; }
+html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.CodeMirror, .CodeMirror *, pre.ro { -webkit-text-size-adjust: none; text-size-adjust: none; }
+body { background: var(--bg); color: var(--ink); font: calc(14.5px * var(--fs))/1.6 var(--font-body); }
+@media (max-width: 600px) { body { font-size: calc(13.5px * var(--fs)); } }
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+@media (min-width: 1040px) { .page { grid-template-columns: 220px minmax(0, 1fr); } }
+main { min-width: 0; max-width: 860px; display: flex; flex-direction: column; gap: 20px; }
+
+/* rail */
+.rail { display: none; }
+@media (min-width: 1040px) { .rail { display: block; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; } }
+.rail h2 { font: 600 calc(12px * var(--fs))/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+.rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.rail a { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: calc(13px * var(--fs)); line-height: 1.3; }
+.rail a:hover { background: var(--accent-soft); }
+.rail .part { font: 600 calc(12px * var(--fs))/1.2 var(--font-body); color: var(--muted); padding: 12px 8px 4px; }
+
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line-strong); background: transparent; }
+.dot[data-s="pass"] { background: var(--ok); border-color: var(--ok); }
+.dot[data-s="fail"], .dot[data-s="error"] { background: var(--ko); border-color: var(--ko); }
+.dot[data-s="stale"] { border-color: var(--ok); }
+
+/* header */
+header.top { display: flex; flex-direction: column; gap: 14px; padding-bottom: 8px; }
+.eyebrow { font: 600 calc(12px * var(--fs))/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 700 calc(clamp(24px, 3.6vw, 34px) * var(--fs))/1.1 var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.meter { flex: 1 1 220px; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.meter-bar { flex: 1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.meter-bar > i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.meter-text { font: 500 calc(13px * var(--fs))/1 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+button { font: 500 calc(13px * var(--fs))/1 var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 7px; padding: 8px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+button.primary:hover { filter: brightness(1.08); }
+button.ghost { border-color: transparent; background: transparent; color: var(--muted); padding: 9px 10px; }
+button.ghost:hover { color: var(--ink); background: var(--accent-soft); }
+button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+kbd { font: calc(12px * var(--fs)) var(--font-mono); padding: 1px 5px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--muted); }
+
+/* prose */
+.prose { max-width: 68ch; }
+.prose h1 { display: none; }
+.prose h2 { font: 700 calc(21px * var(--fs))/1.2 var(--font-display); margin: 28px 0 6px; text-wrap: balance; }
+.prose h3 { font: 600 calc(16.5px * var(--fs))/1.3 var(--font-display); margin: 18px 0 4px; text-wrap: balance; }
+.prose p, .prose ul { margin: 8px 0; }
+.prose ul { padding-left: 22px; }
+.prose code { font: .88em var(--font-mono); background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.prose blockquote { margin: 12px 0; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose a { color: var(--accent); }
+
+/* cells */
+.cell { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; overflow: hidden; scroll-margin-top: 24px; }
+.cell-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 12px 10px 14px; border-bottom: 1px solid var(--line); }
+.cell-id { font: 600 calc(13px * var(--fs))/1 var(--font-mono); color: var(--accent); background: var(--accent-soft); padding: 5px 8px; border-radius: 5px; }
+.cell-title { font: 600 calc(13px * var(--fs))/1.3 var(--font-mono); flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.pill { font: 600 calc(12px * var(--fs))/1 var(--font-body); padding: 5px 9px; border-radius: 99px; border: 1px solid var(--line-strong); color: var(--muted); white-space: nowrap; }
+.pill[data-s="pass"] { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+.pill[data-s="fail"], .pill[data-s="error"] { color: var(--ko); background: var(--ko-soft); border-color: transparent; }
+.pill[data-s="stale"] { color: var(--ok); border-color: var(--ok); }
+.pill[data-s="run"] { color: var(--accent); border-color: var(--accent); }
+.cell-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--line); }
+.cell-actions .spacer { flex: 1; }
+.cell-actions .hint-key { font-size: calc(12px * var(--fs)); color: var(--muted); }
+.editor { min-width: 0; }
+.editor textarea.fallback { width: 100%; min-height: 220px; border: 0; padding: 12px 14px; font: calc(14px * var(--fs))/1.55 var(--font-mono); background: var(--code-bg); color: var(--ink); resize: vertical; }
+.reveal { border-top: 1px solid var(--line); padding: 12px 14px; background: var(--bg); }
+.reveal .label { font: 600 calc(12px * var(--fs))/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.reveal .prose { font-size: calc(13.5px * var(--fs)); }
+.reveal pre.ro { margin: 0; }
+
+details.prelude { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+details.prelude > summary { cursor: pointer; padding: 12px 14px; font-weight: 600; list-style-position: inside; }
+details.prelude > summary span { font-weight: 400; color: var(--muted); }
+details.prelude > summary { font-size: calc(13px * var(--fs)); padding: 9px 12px; }
+details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 1.45; }
+@media (max-width: 600px) {
+  details.prelude > summary { font-size: calc(12px * var(--fs)); }
+  details.prelude .CodeMirror { font-size: calc(9.5px * var(--fs)); }
+}
+
+/* code */
+.CodeMirror, pre.ro, .stdout, .prose code, .cell-title, .cell-id, .trace, .heap, ul.checks, textarea { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+.CodeMirror { height: auto; font: calc(13px * var(--fs))/1.55 var(--font-mono); background: var(--code-bg); color: var(--ink); }
+.CodeMirror-scroll { min-height: 60px; }
+.CodeMirror-gutters { background: var(--code-gutter); border-right: 1px solid var(--line); }
+.CodeMirror-linenumber { color: var(--syn-com); }
+.CodeMirror-cursor { border-left: 2px solid var(--accent); }
+.CodeMirror-selected, .CodeMirror-focused .CodeMirror-selected { background: var(--accent-soft); }
+.CodeMirror-matchingbracket { color: var(--ok) !important; text-decoration: underline; }
+.cm-s-default .cm-keyword { color: var(--syn-kw); } .cm-s-default .cm-type, .cm-s-default .cm-variable-3 { color: var(--syn-type); } .cm-s-default .cm-string { color: var(--syn-str); }
+.cm-s-default .cm-number { color: var(--syn-num); } .cm-s-default .cm-comment { color: var(--syn-com); font-style: italic; } .cm-s-default .cm-def { color: var(--syn-def); }
+.cm-s-default .cm-meta { color: var(--syn-meta); } .cm-s-default .cm-atom, .cm-s-default .cm-builtin { color: var(--syn-num); } .cm-s-default .cm-operator { color: var(--ink); } .cm-s-default .cm-variable { color: var(--ink); }
+.cm-errline { background: var(--ko-soft) !important; }
+.cm-s-readonly .CodeMirror-cursor { display: none !important; }
+@media (max-width: 600px) {
+  .CodeMirror, pre.ro { font-size: calc(11px * var(--fs)); line-height: 1.5; }
+  .CodeMirror-linenumber { min-width: 14px; padding: 0 2px 0 0; }
+}
+pre.ro { margin: 0; padding: 12px 14px; overflow-x: auto; font: calc(13px * var(--fs))/1.55 var(--font-mono); background: var(--code-bg); }
+
+/* results */
+.result { border-top: 1px solid var(--line); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; font-size: calc(13.5px * var(--fs)); }
+.summary { font-weight: 600; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.summary.ok { color: var(--ok); } .summary.ko { color: var(--ko); }
+.summary small { font: 400 calc(13px * var(--fs)) var(--font-mono); color: var(--muted); }
+ul.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+ul.checks li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; line-height: 1.45; }
+ul.checks li::before { font: 700 calc(14px * var(--fs))/1.45 var(--font-mono); }
+ul.checks li.ok::before { content: "✓"; color: var(--ok); }
+ul.checks li.ko::before { content: "✗"; color: var(--ko); }
+ul.checks .gx { display: block; font: calc(13px * var(--fs))/1.5 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+ul.checks .gx b { color: var(--ko); font-weight: 600; }
+.box { border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.box.err { background: var(--ko-soft); }
+.box.warn { background: var(--warn-soft); }
+.box .k { font: 600 calc(12px * var(--fs))/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
+.box.err .k { color: var(--ko); } .box.warn .k { color: var(--warn); }
+.box .m { overflow-wrap: anywhere; }
+.box .trace { font: calc(13px * var(--fs))/1.6 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.locl { color: inherit; font-family: var(--font-mono); font-size: calc(13px * var(--fs)); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; background: none; border: 0; padding: 0; }
+.heap { font: calc(13px * var(--fs))/1.5 var(--font-mono); color: var(--muted); }
+.heap.leak { color: var(--ko); }
+.stdout { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--code-bg); font: calc(13px * var(--fs))/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; }
+.stdout-label { font: 600 calc(12px * var(--fs))/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+.fsctl { display: inline-flex; align-items: center; gap: 4px; }
+.fsctl button { padding: 7px 10px; min-width: 38px; }
+.fs-val { font: 500 calc(12px * var(--fs))/1 var(--font-mono); color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.focus-btn { padding: 6px 9px; }
+.cell.focus { position: fixed; inset: 0; z-index: 30; border-radius: 0; border: 0; display: flex; flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.cell.focus .editor { flex: 1 1 auto; min-height: 0; overflow: auto; background: var(--code-bg); }
+.cell.focus .reveal { max-height: 30vh; overflow: auto; flex: none; }
+.cell.focus .result { max-height: 35vh; overflow: auto; flex: none; }
+.cell.focus .cell-head, .cell.focus .cell-actions { flex: none; }
+.cell.focus .CodeMirror { min-height: 100%; }
+body.has-focus { overflow: hidden; }
+.kmctl { display: inline-flex; align-items: center; gap: 6px; font-size: calc(13px * var(--fs)); color: var(--muted); }
+.kmctl select { font: 500 calc(13px * var(--fs))/1 var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 7px; padding: 7px 8px; }
+.CodeMirror-dialog { position: absolute; left: 0; right: 0; z-index: 15; padding: .2em .8em; overflow: hidden; background: var(--surface); color: var(--ink); font-family: var(--font-mono); }
+.CodeMirror-dialog-top { border-bottom: 1px solid var(--line); top: 0; }
+.CodeMirror-dialog-bottom { border-top: 1px solid var(--line); bottom: 0; }
+.CodeMirror-dialog input { border: none; outline: none; background: transparent; width: 20em; color: inherit; font-family: inherit; }
+.cm-fat-cursor .CodeMirror-cursor { background: var(--accent) !important; opacity: .55; border: 0 !important; }
+.cm-fat-cursor div.CodeMirror-cursors { z-index: 1; }
+.vim-mode { display: none; font: 600 calc(11px * var(--fs))/1 var(--font-mono); color: var(--accent); letter-spacing: .04em; }
+body[data-keymap="vim"] .vim-mode { display: inline; }
+.copybox { display: flex; flex-direction: column; gap: 8px; }
+.copybox textarea { width: 100%; min-height: 200px; font: calc(12.5px * var(--fs))/1.5 var(--font-mono); background: var(--code-bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: calc(14px * var(--fs)); z-index: 20; }
+footer.foot { color: var(--muted); font-size: calc(13px * var(--fs)); border-top: 1px solid var(--line); padding-top: 16px; }
+details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 1.45; }
+@media (max-width: 600px) { details.prelude .CodeMirror { font-size: calc(9.5px * var(--fs)); } }
+.quiz-body { padding: 4px 14px 14px; }
+.quiz-choices { display: grid; gap: 8px; margin: 8px 0; }
+.quiz-choice { text-align: left; line-height: 1.4; padding: 10px 12px; white-space: normal; }
+.quiz-choice code { font-size: .92em; }
+.quiz-choice[data-s="pass"] { border-color: var(--ok); background: var(--ok-soft); }
+.quiz-choice[data-s="fail"] { border-color: var(--ko); background: var(--ko-soft); }
+.quiz-choice[data-s="hint"] { border-color: var(--ok); }
+.langbtn { font-weight: 600; min-width: 3.2em; }
+.quiz-expl { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="page">
+  <nav class="rail" aria-label="Steps"><h2 data-i18n="steps">Étapes</h2><ol id="rail"></ol></nav>
+  <main id="main">
+    <header class="top">
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="title"></h1>
+      <div class="toolbar">
+        <div class="meter"><div class="meter-bar"><i id="meter"></i></div><span class="meter-text" id="meter-text">0/0</span></div>
+        <button class="primary" id="run-all" type="button" data-i18n="runAll">Tester toutes les étapes</button>
+        <button id="copy-all" type="button" data-i18n="copyAll">Copier tout mon code</button>
+        <div class="fsctl" role="group" aria-label="Taille du texte">
+          <button id="fs-down" type="button" aria-label="Réduire le texte">A−</button>
+          <span id="fs-val" class="fs-val">100 %</span>
+          <button id="fs-up" type="button" aria-label="Agrandir le texte">A+</button>
+        </div>
+        <button id="lang" type="button" class="langbtn" aria-label="Language / Langue">EN</button>
+        <label class="kmctl" for="keymap"><span data-i18n="keyboard">Clavier</span>
+          <select id="keymap"><option value="default" data-i18n="standard">Standard</option><option value="vim">Vim</option><option value="emacs">Emacs</option></select>
+        </label>
+      </div>
+    </header>
+    <div id="cells"></div>
+    <div id="copy-area" hidden></div>
+    <footer class="foot" data-i18n-html="footer">Interpréteur C99 maison (MiniC), exécuté dans ce navigateur. Il couvre le C des exercices, pas toute la norme : en cas de doute, compile aussi avec <code>cc -Wall -Wextra -Werror</code> et passe <code>valgrind</code>. Ton code reste dans ce navigateur.</footer>
+  </main>
+</div>
+
+<script type="text/markdown" id="nb-src">@NOTEBOOK@</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/dialog/dialog.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/keymap/vim.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/keymap/emacs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+/*@MINIC@*/
+</script>
+<script>
+/*@NBCORE@*/
+</script>
+<script>
+(function () {
+  'use strict';
+  const src = document.getElementById('nb-src').textContent.replace(/<\\\/script/g, '</script');
+  const nb = NbCore.parseNotebook(src);
+  const KEY = 'nb:' + (nb.meta.issue || nb.meta.title) + ':';
+  const store = {
+    get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) { /* storage unavailable */ } },
+    del(k) { try { localStorage.removeItem(KEY + k); } catch (e) { /* storage unavailable */ } },
+  };
+  const I18N = {
+    fr: { steps: 'Étapes', runAll: 'Tester toutes les étapes', copyAll: 'Copier tout mon code', keyboard: 'Clavier', standard: 'Standard',
+      footer: 'Interpréteur C99 maison (MiniC), exécuté dans ce navigateur. Il couvre le C des exercices, pas toute la norme : en cas de doute, compile aussi avec <code>cc -Wall -Wextra -Werror</code> et passe <code>valgrind</code>. Ton code reste dans ce navigateur.',
+      prelude: 'En-tête commun <span>· types et prototypes, inclus avant chaque cellule</span>', question: 'Question', todo: 'à faire', right: 'juste', wrong: 'faux',
+      sandbox: 'Bac à sable', free: 'libre', fullscreen: '⛶ Plein écran', quit: '✕ Quitter', fsTitle: 'Plein écran (Échap pour sortir, ou ✕ Quitter en Vim et Emacs)',
+      run: 'Exécuter', test: 'Tester', hint: 'Indice', seeTests: 'Voir les tests', testsLabel: 'Tests de l\'étape (lecture seule)', solution: 'Solution', oneSolution: 'Une solution possible',
+      useSol: 'Remplacer mon code par celle-ci', confirmSol: 'Confirmer : ton code sera écrasé', solCopied: 'Solution copiée dans la cellule ', enter: 'Entrée',
+      reset: 'Réinitialiser', confirmReset: 'Confirmer la remise à zéro', stepsDone: ' étapes validées',
+      pill: { todo: 'à faire', run: 'en cours…', pass: 'validé', fail: 'tests en échec', error: 'erreur', stale: 'modifié, à retester' },
+      kind: { syntax: 'Erreur de compilation', type: 'Erreur de compilation', memory: 'Erreur mémoire', runtime: 'Erreur à l\'exécution', limit: 'Exécution interrompue', internal: 'Bug de l\'interpréteur' },
+      error: 'Erreur', line: ', ligne ', at: 'à ', inFn: ', dans ', calledAt: '() appelée à ', warning: 'Avertissement', warnings: 'Avertissements',
+      passed: '✓ Étape validée', stopped: '✗ Le programme s\'est arrêté', noTest: '✗ Aucun test n\'a tourné', failed: (n) => '✗ ' + n + ' vérification' + (n > 1 ? 's' : '') + ' en échec', checks: ' vérifications',
+      got: 'obtenu ', expected: ' · attendu ', leak: (n, b) => 'Fuite mémoire : ' + n + ' bloc' + (n > 1 ? 's' : '') + ', ' + b + ' octets jamais libérés', noLeak: 'Mémoire : aucune fuite, aucun accès invalide',
+      leakAt: (n, fn) => n + ' octets alloués par ' + fn + ' à ', output: 'Sortie', noOutput: (c) => 'Programme terminé (code ' + c + '), sans sortie.',
+      copied: 'Code copié dans le presse-papiers', pasteC: 'Tout ton code, prêt à coller dans un fichier .c', fullCode: 'Code complet', seg: { cellule: 'cellule', 'en-tête': 'en-tête', tests: 'tests', 'outils de test': 'outils de test', 'bac à sable': 'bac à sable' } },
+    en: { steps: 'Steps', runAll: 'Test every step', copyAll: 'Copy all my code', keyboard: 'Keys', standard: 'Standard',
+      footer: 'Home-made C99 interpreter (MiniC), running in this browser. It covers the C of the exercises, not the whole standard: when in doubt, also compile with <code>cc -Wall -Wextra -Werror</code> and run <code>valgrind</code>. Your code stays in this browser.',
+      prelude: 'Shared header <span>· types and prototypes, included before every cell</span>', question: 'Question', todo: 'to do', right: 'right', wrong: 'wrong',
+      sandbox: 'Sandbox', free: 'free', fullscreen: '⛶ Full screen', quit: '✕ Exit', fsTitle: 'Full screen (Escape to leave, or ✕ Exit in Vim and Emacs)',
+      run: 'Run', test: 'Test', hint: 'Hint', seeTests: 'See the tests', testsLabel: 'Tests of this step (read-only)', solution: 'Solution', oneSolution: 'A possible solution',
+      useSol: 'Replace my code with this one', confirmSol: 'Confirm: your code will be overwritten', solCopied: 'Solution copied into cell ', enter: 'Enter',
+      reset: 'Reset', confirmReset: 'Confirm the reset', stepsDone: ' steps passed',
+      pill: { todo: 'to do', run: 'running…', pass: 'passed', fail: 'tests failing', error: 'error', stale: 'changed, test again' },
+      kind: { syntax: 'Compile error', type: 'Compile error', memory: 'Memory error', runtime: 'Runtime error', limit: 'Run stopped', internal: 'Interpreter bug' },
+      error: 'Error', line: ', line ', at: 'at ', inFn: ', in ', calledAt: '() called at ', warning: 'Warning', warnings: 'Warnings',
+      passed: '✓ Step passed', stopped: '✗ The program stopped', noTest: '✗ No test ran', failed: (n) => '✗ ' + n + ' check' + (n > 1 ? 's' : '') + ' failing', checks: ' checks',
+      got: 'got ', expected: ' · expected ', leak: (n, b) => 'Memory leak: ' + n + ' block' + (n > 1 ? 's' : '') + ', ' + b + ' bytes never freed', noLeak: 'Memory: no leak, no invalid access',
+      leakAt: (n, fn) => n + ' bytes allocated by ' + fn + ' at ', output: 'Output', noOutput: (c) => 'Program finished (code ' + c + '), no output.',
+      copied: 'Code copied to the clipboard', pasteC: 'All your code, ready to paste into a .c file', fullCode: 'Full code', seg: { cellule: 'cell', 'en-tête': 'header', tests: 'tests', 'outils de test': 'test helpers', 'bac à sable': 'sandbox' } },
+  };
+  let lang = nb.lang;
+  try { const l = localStorage.getItem('nb:lang'); if (I18N[l]) lang = l; } catch (e) { /* storage unavailable */ }
+  const t = (k) => (I18N[lang] || I18N.fr)[k];
+  const pick = (o, fb) => (o && (o[lang] || o[nb.lang] || Object.values(o)[0])) || fb;
+  const segLabel = (seg) => { const m = /^(cellule|tests|en-tête|outils de test|bac à sable)( .*)?$/.exec(seg || ''); return m ? t('seg')[m[1]] + (m[2] || '') : (seg || ''); };
+  const hasCM = typeof window.CodeMirror === 'function';
+  const md = (t) => (window.marked && marked.parse) ? marked.parse(t) : '<p>' + esc(t).replace(/\n\n/g, '</p><p>') + '</p>';
+  function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  function el(tag, attrs, html) { const e = document.createElement(tag); if (attrs) for (const k in attrs) { if (k === 'class') e.className = attrs[k]; else if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); } if (html != null) e.innerHTML = html; return e; }
+  function toast(msg) { const t = el('div', { class: 'toast', role: 'status', text: msg }); document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    const m = nb.meta, en = lang === 'en';
+    document.getElementById('title').textContent = (en && m.title_en) || (!en && m.title_fr) || m.title || 'Notebook';
+    document.getElementById('eyebrow').textContent = (en && m.subtitle_en) || (!en && m.subtitle_fr) || m.subtitle || '';
+    document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-html]').forEach((n) => { n.innerHTML = t(n.dataset.i18nHtml); });
+    document.getElementById('lang').textContent = lang === 'fr' ? 'EN' : 'FR';
+  }
+  applyStatic();
+  let focused = null;   // setter of the cell in full screen, if any
+  let keymap = 'default';
+  try { const k = localStorage.getItem('nb:keymap'); if (k === 'vim' || k === 'emacs') keymap = k; } catch (e) { /* storage unavailable */ }
+  if (hasCM && keymap !== 'default' && !CodeMirror.keyMap[keymap]) keymap = 'default';
+  const cms = [];
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !focused) return;
+    // In Vim or Emacs, Escape belongs to the editor (leave insert mode, Meta prefix).
+    if (keymap !== 'default' && e.target.closest && e.target.closest('.CodeMirror')) return;
+    focused(false);
+  });
+  const editors = {};    // id -> { get(), set(), mark(line), clear(), focusLine(line) }
+  const state = {};      // id -> status
+  const ui = {};         // id -> { pill, result, dot }
+
+  function makeEditor(host, code, opts) {
+    if (hasCM) {
+      const cm = CodeMirror(host, {
+        value: code, mode: 'text/x-csrc', lineNumbers: true, indentUnit: 4, tabSize: window.matchMedia('(max-width: 600px)').matches ? 2 : 4, indentWithTabs: true,
+        matchBrackets: true, autoCloseBrackets: !opts.readOnly, readOnly: opts.readOnly ? 'nocursor' : false,
+        theme: opts.readOnly ? 'default readonly' : 'default', viewportMargin: Infinity, lineWrapping: false,
+        extraKeys: opts.onRun ? { 'Ctrl-Enter': opts.onRun, 'Cmd-Enter': opts.onRun, 'Shift-Enter': opts.onRun } : {},
+        keyMap: opts.readOnly ? 'default' : keymap,
+      });
+      let marks = [];
+      if (!opts.readOnly) cms.push(cm);
+      if (opts.modeLabel) cm.on('vim-mode-change', (ev) => { opts.modeLabel.textContent = ev.mode === 'normal' ? 'NORMAL' : ev.mode === 'insert' ? '-- INSERT --' : '-- ' + ev.mode.toUpperCase() + ' --'; });
+      if (opts.onChange) cm.on('change', () => opts.onChange(cm.getValue()));
+      return {
+        get: () => cm.getValue(), set: (v) => cm.setValue(v), refresh: () => cm.refresh(), focus: () => cm.focus(),
+        mark(line) { const h = cm.addLineClass(line - 1, 'background', 'cm-errline'); marks.push(h); },
+        clear() { for (const h of marks) cm.removeLineClass(h, 'background', 'cm-errline'); marks = []; },
+        focusLine(line) { cm.focus(); cm.setCursor({ line: line - 1, ch: 0 }); host.scrollIntoView({ block: 'center', behavior: 'smooth' }); },
+      };
+    }
+    if (opts.readOnly) { const pre = el('pre', { class: 'ro', text: code }); host.appendChild(pre); return { get: () => code, set() {}, mark() {}, clear() {}, focusLine() {}, refresh() {}, focus() {} }; }
+    const ta = el('textarea', { class: 'fallback', spellcheck: 'false', 'aria-label': 'Code' }); ta.value = code; host.appendChild(ta);
+    ta.addEventListener('input', () => opts.onChange && opts.onChange(ta.value));
+    ta.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey || e.shiftKey) && e.key === 'Enter' && opts.onRun) { e.preventDefault(); opts.onRun(); } if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText('\t', s, ta.selectionEnd, 'end'); } });
+    return { get: () => ta.value, set: (v) => { ta.value = v; }, mark() {}, clear() {}, focusLine() { ta.focus(); }, refresh() {}, focus() { ta.focus(); } };
+  }
+  function roCode(host, code) { return makeEditor(host, code, { readOnly: true }); }
+
+  function codeOf(id) { return editors[id] ? editors[id].get() : ''; }
+
+  /* ---------- rendering ---------- */
+  const cellsHost = document.getElementById('cells');
+  cellsHost.style.display = 'contents';
+  const main = document.getElementById('main');
+  const rail = document.getElementById('rail');
+  const foot = main.querySelector('footer');
+  const add = (node) => main.insertBefore(node, foot.previousElementSibling.id === 'copy-area' ? foot.previousElementSibling : foot);
+
+  function renderAll() {
+  for (const cell of nb.cells) {
+    if (cell.type === 'md') {
+      if (cell.l && cell.l !== lang) continue;
+      const sec = el('section', { class: 'prose' }, md(cell.text)); add(sec);
+      sec.querySelectorAll('h2').forEach((h) => rail.appendChild(el('li', { class: 'part', text: h.textContent })));
+      continue;
+    }
+    if (cell.type === 'prelude') {
+      const d = el('details', { class: 'prelude' });
+      d.appendChild(el('summary', null, t('prelude')));
+      const host = el('div'); d.appendChild(host); add(d);
+      const ed = roCode(host, cell.code);
+      d.addEventListener('toggle', () => ed.refresh());
+      continue;
+    }
+    if (cell.type === 'exercise' || cell.type === 'sandbox') renderCell(cell);
+    if (cell.type === 'quiz') renderQuiz(cell);
+  }
+  }
+  renderAll();
+
+  function renderQuiz(q) {
+    const card = el('article', { class: 'cell quiz', id: 'cell-' + q.id });
+    const head = el('div', { class: 'cell-head' });
+    head.appendChild(el('span', { class: 'cell-id', text: q.id }));
+    head.appendChild(el('span', { class: 'cell-title', text: t('question') }));
+    const pill = el('span', { class: 'pill', 'data-s': 'todo', text: t('todo') });
+    q = Object.assign({ id: q.id }, pick(q.i18n, q));
+    head.appendChild(pill); card.appendChild(head);
+    const body = el('div', { class: 'quiz-body' });
+    body.appendChild(el('div', { class: 'prose' }, md(q.question)));
+    const list = el('div', { class: 'quiz-choices', role: 'radiogroup' });
+    const expl = el('div', { class: 'quiz-expl prose', hidden: '' }, md(q.explanation));
+    const buttons = q.choices.map((c, i) => {
+      const b = el('button', { class: 'quiz-choice', type: 'button', role: 'radio', 'aria-checked': 'false' }, md(c.text).replace(/^<p>|<\/p>\s*$/g, ''));
+      b.addEventListener('click', () => answer(i));
+      list.appendChild(b); return b;
+    });
+    function answer(i, silent) {
+      buttons.forEach((b, j) => { b.dataset.s = j === i ? (q.choices[j].ok ? 'pass' : 'fail') : (q.choices[j].ok && !q.choices[i].ok ? 'hint' : ''); b.setAttribute('aria-checked', String(j === i)); });
+      expl.hidden = false;
+      const s = q.choices[i].ok ? 'pass' : 'fail';
+      pill.dataset.s = s; pill.textContent = s === 'pass' ? t('right') : t('wrong');
+      state[q.id] = s; if (!silent) store.set('quiz:' + q.id, String(i));
+      dot.dataset.s = s;
+      updateMeter();
+    }
+    body.appendChild(list); body.appendChild(expl); card.appendChild(body); add(card);
+    const li = el('li'); const a = el('a', { href: '#cell-' + q.id });
+    const dot = el('span', { class: 'dot', 'data-s': 'todo' });
+    a.appendChild(dot); a.appendChild(el('span', { text: q.id + ' · ' + t('question').toLowerCase() }));
+    a.addEventListener('click', (e) => { e.preventDefault(); card.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    li.appendChild(a); rail.appendChild(li);
+    const saved = store.get('quiz:' + q.id); if (saved !== null && q.choices[+saved]) answer(+saved, true);
+  }
+
+  function renderCell(cell) {
+    const id = cell.id, isSandbox = cell.type === 'sandbox';
+    const card = el('article', { class: 'cell', id: 'cell-' + id });
+    const head = el('div', { class: 'cell-head' });
+    head.appendChild(el('span', { class: 'cell-id', text: isSandbox ? 'main' : id }));
+    const title = isSandbox ? t('sandbox') : pick(cell.titles, cell.title);
+    head.appendChild(el('span', { class: 'cell-title', text: title }));
+    const pill = el('span', { class: 'pill', 'data-s': 'todo', text: isSandbox ? t('free') : t('todo') });
+    head.appendChild(pill);
+    const focusBtn = el('button', { class: 'ghost focus-btn', type: 'button', 'aria-pressed': 'false', title: t('fsTitle'), text: t('fullscreen') });
+    head.appendChild(focusBtn);
+    card.appendChild(head);
+    const host = el('div', { class: 'editor' }); card.appendChild(host);
+    const saved = store.get('code:' + id);
+    const run = () => (isSandbox ? runSandbox() : runTests(id));
+    const modeLabel = el('span', { class: 'vim-mode', text: 'NORMAL' });
+    editors[id] = makeEditor(host, saved != null ? saved : cell.code, {
+      onRun: run, modeLabel,
+      onChange: (v) => { store.set('code:' + id, v); editors[id].clear(); if (state[id] === 'pass') setStatus(id, 'stale'); },
+    });
+    const actions = el('div', { class: 'cell-actions' });
+    const runBtn = el('button', { class: 'primary', type: 'button', text: isSandbox ? t('run') : t('test') });
+    runBtn.addEventListener('click', run); actions.appendChild(runBtn);
+    const reveals = {};
+    const toggle = (name, label, build) => {
+      const b = el('button', { class: 'ghost', type: 'button', 'aria-pressed': 'false', text: label });
+      b.addEventListener('click', () => {
+        if (!reveals[name]) { reveals[name] = build(); reveals[name].hidden = true; card.insertBefore(reveals[name], resultBox); }
+        const open = reveals[name].hidden; reveals[name].hidden = !open; b.setAttribute('aria-pressed', String(open));
+        if (open && reveals[name]._ed) reveals[name]._ed.refresh();
+      });
+      actions.appendChild(b);
+    };
+    if (!isSandbox && nb.hints[id]) toggle('hint', t('hint'), () => { const r = el('div', { class: 'reveal' }); r.appendChild(el('div', { class: 'label', text: t('hint') })); r.appendChild(el('div', { class: 'prose' }, md(pick(nb.hints[id], '')))); return r; });
+    if (!isSandbox && nb.tests[id]) toggle('tests', t('seeTests'), () => { const r = el('div', { class: 'reveal' }); r.appendChild(el('div', { class: 'label', text: t('testsLabel') })); const h = el('div'); r.appendChild(h); r._ed = roCode(h, nb.tests[id]); return r; });
+    if (!isSandbox && nb.solutions[id]) toggle('solution', t('solution'), () => {
+      const r = el('div', { class: 'reveal' });
+      const lab = el('div', { class: 'label' }); lab.appendChild(document.createTextNode(t('oneSolution')));
+      const use = el('button', { type: 'button', text: t('useSol') });
+      let armed = false;
+      use.addEventListener('click', () => {
+        if (!armed) { armed = true; use.textContent = t('confirmSol'); setTimeout(() => { armed = false; use.textContent = t('useSol'); }, 4000); return; }
+        editors[id].set(nb.solutions[id]); toast(t('solCopied') + id); armed = false; use.textContent = t('useSol');
+      });
+      lab.appendChild(use); r.appendChild(lab);
+      const h = el('div'); r.appendChild(h); r._ed = roCode(h, nb.solutions[id]); return r;
+    });
+    actions.appendChild(el('span', { class: 'spacer' }));
+    actions.appendChild(modeLabel);
+    actions.appendChild(el('span', { class: 'hint-key' }, '<kbd>Ctrl</kbd>+<kbd>' + t('enter') + '</kbd>'));
+    const reset = el('button', { class: 'ghost', type: 'button', text: t('reset') });
+    let armedReset = false;
+    reset.addEventListener('click', () => {
+      if (!armedReset) { armedReset = true; reset.textContent = t('confirmReset'); setTimeout(() => { armedReset = false; reset.textContent = t('reset'); }, 4000); return; }
+      armedReset = false; reset.textContent = t('reset'); editors[id].set(cell.code); store.del('code:' + id); setStatus(id, 'todo'); resultBox.hidden = true;
+    });
+    actions.appendChild(reset);
+    card.appendChild(actions);
+    const resultBox = el('div', { class: 'result' }); resultBox.hidden = true; card.appendChild(resultBox);
+    const setFocus = (on) => {
+      if (on && focused && focused !== setFocus) focused(false);
+      card.classList.toggle('focus', on); document.body.classList.toggle('has-focus', on);
+      focusBtn.textContent = on ? t('quit') : t('fullscreen'); focusBtn.setAttribute('aria-pressed', String(on));
+      focused = on ? setFocus : null;
+      editors[id].refresh(); if (on) editors[id].focus(); else card.scrollIntoView({ block: 'start' });
+    };
+    focusBtn.addEventListener('click', () => setFocus(!card.classList.contains('focus')));
+    add(card);
+    ui[id] = { pill, result: resultBox, isSandbox };
+    if (!isSandbox) {
+      const li = el('li'); const a = el('a', { href: '#cell-' + id });
+      const dot = el('span', { class: 'dot', 'data-s': 'todo' });
+      a.appendChild(dot); a.appendChild(el('span', { text: id + ' · ' + title.split(',')[0] + (title.includes(',') ? '…' : '') }));
+      a.addEventListener('click', (e) => { e.preventDefault(); card.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      li.appendChild(a); rail.appendChild(li); ui[id].dot = dot;
+      setStatus(id, store.get('status:' + id) || 'todo');
+    }
+  }
+
+  function setStatus(id, s) {
+    if (s !== 'run') { state[id] = s; store.set('status:' + id, s); }
+    const u = ui[id]; if (!u || u.isSandbox) return;
+    u.pill.dataset.s = s; u.pill.textContent = t('pill')[s] || s;
+    if (u.dot && s !== 'run') u.dot.dataset.s = s;
+    updateMeter();
+  }
+  function updateMeter() {
+    const ids = nb.exercises.map((e) => e.id).concat(nb.quizzes.map((q) => q.id)); const done = ids.filter((i) => state[i] === 'pass').length;
+    document.getElementById('meter').style.width = (ids.length ? 100 * done / ids.length : 0) + '%';
+    document.getElementById('meter-text').textContent = done + '/' + ids.length + t('stepsDone');
+  }
+
+  /* ---------- running ---------- */
+  function locNode(loc) {
+    if (!loc) return document.createTextNode('');
+    const m = /^cellule (.+)$/.exec(loc.seg || '');
+    const label = segLabel(loc.seg) + t('line') + loc.line;
+    if (m && editors[m[1]]) {
+      const b = el('button', { class: 'locl', type: 'button', text: label });
+      b.addEventListener('click', () => editors[m[1]].focusLine(loc.line));
+      return b;
+    }
+    return el('span', { class: 'locl-plain', text: label });
+  }
+  function markLoc(loc) { const m = loc && /^cellule (.+)$/.exec(loc.seg || ''); if (m && editors[m[1]]) editors[m[1]].mark(loc.line); }
+
+  function render(id, res, mode) {
+    const box = ui[id].result; box.innerHTML = ''; box.hidden = false;
+    for (const k in editors) editors[k].clear();
+    const v = NbCore.verdict(res);
+    if (mode === 'test') {
+      const sum = el('div', { class: 'summary ' + (v.ok ? 'ok' : 'ko') });
+      sum.appendChild(document.createTextNode(v.ok ? t('passed') : res.error ? t('stopped') : v.total === 0 ? t('noTest') : t('failed')(v.failed)));
+      sum.appendChild(el('small', { text: v.passed + '/' + v.total + t('checks') }));
+      box.appendChild(sum);
+      if (res.checks.length) {
+        const ul = el('ul', { class: 'checks' });
+        for (const c of res.checks) {
+          const li = el('li', { class: c.ok ? 'ok' : 'ko' });
+          const body = el('span', { text: c.label });
+          if (!c.ok && c.got !== undefined) body.appendChild(el('span', { class: 'gx' }, t('got') + '<b>' + esc(c.got) + '</b>' + t('expected') + esc(c.expected)));
+          li.appendChild(body); ul.appendChild(li);
+        }
+        box.appendChild(ul);
+      }
+    }
+    if (res.error) {
+      const e = res.error; const b = el('div', { class: 'box err', role: 'alert' });
+      b.appendChild(el('div', { class: 'k', text: t('kind')[e.kind] || t('error') }));
+      b.appendChild(el('div', { class: 'm', text: e.msg }));
+      if (e.loc) {
+        const where = el('div', { class: 'trace' });
+        const fn0 = e.trace && e.trace[0] ? e.trace[0].fn : null;
+        where.appendChild(document.createTextNode(t('at'))); where.appendChild(locNode(e.loc));
+        if (fn0) where.appendChild(document.createTextNode(t('inFn') + fn0 + '()'));
+        (e.trace || []).forEach((fr, i) => {
+          if (!fr.from || fr.fn === 'main') return;
+          const line = el('div'); line.appendChild(document.createTextNode('↳ ' + fr.fn + t('calledAt')));
+          line.appendChild(locNode(fr.from));
+          const caller = e.trace[i + 1]; if (caller) line.appendChild(document.createTextNode(t('inFn') + caller.fn + '()'));
+          where.appendChild(line);
+        });
+        b.appendChild(where);
+        markLoc(e.loc);
+      }
+      box.appendChild(b);
+    }
+    if (res.warnings.length) {
+      const b = el('div', { class: 'box warn' });
+      b.appendChild(el('div', { class: 'k', text: res.warnings.length > 1 ? t('warnings') : t('warning') }));
+      for (const w of res.warnings.slice(0, 6)) { const d = el('div', { class: 'm' }); d.appendChild(document.createTextNode(w.msg + ' ')); if (w.loc) { d.appendChild(document.createTextNode('(')); d.appendChild(locNode(w.loc)); d.appendChild(document.createTextNode(')')); } b.appendChild(d); }
+      box.appendChild(b);
+    }
+    if (!res.error) {
+      const leaks = res.leaks || [];
+      const bytes = leaks.reduce((s, l) => s + l.size, 0);
+      const h = el('div', { class: 'heap' + (leaks.length ? ' leak' : '') });
+      h.textContent = leaks.length ? t('leak')(leaks.length, bytes) : t('noLeak');
+      box.appendChild(h);
+      for (const l of leaks.slice(0, 5)) { const d = el('div', { class: 'heap leak' }); d.appendChild(document.createTextNode('  ' + t('leakAt')(l.size, l.fn || 'malloc'))); d.appendChild(locNode(l.loc)); box.appendChild(d); }
+    }
+    if (res.stdout) {
+      box.appendChild(el('div', { class: 'stdout-label', text: t('output') }));
+      box.appendChild(el('pre', { class: 'stdout', text: res.stdout }));
+    } else if (mode === 'sandbox' && !res.error) {
+      box.appendChild(el('div', { class: 'heap', text: t('noOutput')(res.exitCode) }));
+    }
+    return v;
+  }
+
+  function execute(id, mode) {
+    return new Promise((resolve) => {
+      if (mode === 'test') setStatus(id, 'run');
+      setTimeout(() => {
+        const segs = NbCore.segmentsFor(nb, id, codeOf, mode);
+        const res = MiniC.run(segs);
+        const v = render(id, res, mode);
+        if (mode === 'test') setStatus(id, v.ok ? 'pass' : res.error ? 'error' : 'fail');
+        resolve(v);
+      }, 16);
+    });
+  }
+  function runTests(id) { return execute(id, 'test'); }
+  function runSandbox() { return execute('sandbox', 'sandbox'); }
+
+  document.getElementById('run-all').addEventListener('click', async () => {
+    let ok = 0;
+    for (const ex of nb.exercises) { const v = await runTests(ex.id); if (v.ok) ok++; }
+    toast(ok + '/' + nb.exercises.length + t('stepsDone'));
+  });
+
+  document.getElementById('copy-all').addEventListener('click', () => {
+    const parts = ['/* ' + (nb.meta.title || '') + ' : ' + (nb.meta.subtitle || '') + ' */', '', nb.prelude];
+    for (const ex of nb.exercises) parts.push('', '/* ---- ' + ex.id + ' · ' + ex.title + ' ---- */', codeOf(ex.id));
+    parts.push('', '/* ---- bac à sable ---- */', codeOf('sandbox'), '');
+    const text = parts.join('\n');
+    const area = document.getElementById('copy-area');
+    const show = () => {
+      area.innerHTML = ''; area.hidden = false; area.className = 'copybox';
+      area.appendChild(el('div', { class: 'stdout-label', text: t('pasteC') }));
+      const ta = el('textarea', { readonly: 'readonly', 'aria-label': t('fullCode') }); ta.value = text; area.appendChild(ta);
+      ta.focus(); ta.select(); area.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    try {
+      navigator.clipboard.writeText(text).then(() => toast(t('copied')), show);
+    } catch (e) { show(); }
+  });
+
+
+  /* ---------- text size ---------- */
+  // Percentages relative to the reference size (100 %), which is 1.08 × the base CSS sizes.
+  const FS_BASE = 1.08;
+  const FS = [75, 80, 90, 100, 110, 120, 130, 140];
+  const FS_DEFAULT = 3;
+  let fsi = parseInt(store.get('fs2'), 10); if (!(fsi >= 0 && fsi < FS.length)) fsi = FS_DEFAULT;
+  function applyFs() {
+    document.documentElement.style.setProperty('--fs', (FS_BASE * FS[fsi] / 100).toFixed(4));
+    document.getElementById('fs-val').textContent = FS[fsi] + ' %';
+    document.getElementById('fs-down').disabled = fsi === 0;
+    document.getElementById('fs-up').disabled = fsi === FS.length - 1;
+    for (const k in editors) editors[k].refresh();
+  }
+  document.getElementById('fs-down').addEventListener('click', () => { if (fsi > 0) { fsi--; store.set('fs2', fsi); applyFs(); } });
+  document.getElementById('fs-up').addEventListener('click', () => { if (fsi < FS.length - 1) { fsi++; store.set('fs2', fsi); applyFs(); } });
+  applyFs();
+  const kmSel = document.getElementById('keymap');
+  const applyKeymap = () => { document.body.dataset.keymap = keymap; kmSel.value = keymap; };
+  if (!hasCM) kmSel.disabled = true;
+  kmSel.addEventListener('change', () => {
+    keymap = kmSel.value;
+    try { localStorage.setItem('nb:keymap', keymap); } catch (e) { /* storage unavailable */ }
+    for (const cm of cms) { cm.setOption('keyMap', keymap); if (keymap === 'vim') CodeMirror.signal(cm, 'vim-mode-change', { mode: 'normal' }); }
+    applyKeymap();
+  });
+  applyKeymap();
+  document.getElementById('lang').addEventListener('click', () => {
+    if (focused) focused(false);
+    lang = lang === 'fr' ? 'en' : 'fr';
+    try { localStorage.setItem('nb:lang', lang); } catch (e) { /* storage unavailable */ }
+    main.querySelectorAll(':scope > section.prose, :scope > details.prelude, :scope > article.cell').forEach((n) => n.remove());
+    rail.innerHTML = ''; cms.length = 0;
+    for (const k in editors) delete editors[k];
+    for (const k in ui) delete ui[k];
+    applyStatic(); renderAll(); updateMeter();
+    requestAnimationFrame(refreshAll);
+  });
+  updateMeter();
+  const refreshAll = () => { for (const k in editors) editors[k].refresh(); };
+  requestAnimationFrame(refreshAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshAll);
+})();
+</script>
