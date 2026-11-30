@@ -16,6 +16,8 @@ review; the learner writes the code.
 4. Never copy text from *Game Programming Patterns*: those exercises live in
    their own private repository.
 5. Be concise, in replies and in commits.
+6. Never install anything, nor try to (packages, tools, extensions). The
+   learner installs: give the command to run and stop there.
 
 ## Layout
 
