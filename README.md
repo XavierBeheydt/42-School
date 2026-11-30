@@ -1,6 +1,6 @@
-# 42-School
+# computer-science-learning
 
-My projects from the 42 curriculum, and my learning repository: C, C++,
+My learning repository: 42 projects (Piscine, Common Core), then C, C++,
 algorithms, maths and computer architecture.
 
 | Path | Content |
