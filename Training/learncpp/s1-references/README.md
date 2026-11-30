@@ -1,5 +1,7 @@
 # References, const, enum class
 
+**English** · [Français](README.fr.md)
+
 Source: [learncpp](https://www.learncpp.com/), chapters on references and scoped enumerations · Week: S1 · Level: ★
 
 ## Statement
