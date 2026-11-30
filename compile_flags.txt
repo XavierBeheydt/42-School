@@ -1,0 +1,5 @@
+-Wall
+-Wextra
+-DSCRATCH_MAIN
+-isystem
+third_party

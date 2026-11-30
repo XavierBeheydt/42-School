@@ -16,19 +16,35 @@ review; the learner writes the code.
 4. Never copy text from *Game Programming Patterns*: those exercises live in
    their own private repository.
 5. Be concise, in replies and in commits.
+6. Never install anything, nor try to (packages, tools, extensions). The
+   learner installs: give the command to run and stop there.
 
 ## Layout
 
 - `Piscine/`, `Common-Core/`: 42 projects, one folder per project.
 - `Training/<source>/<exercise>/`: everything else, one folder per source.
 - Each exercise folder has a `README.md` in English (template below), its
-  French translation `README.fr.md`, its code, and a `Makefile` or build
-  command; it may add a `notebook.md`.
+  French translation `README.fr.md`, its code, and its build command; it may add a `notebook.md`. In `Training/`,
+  a `Makefile` is the learner's own trial tooling: the moulinette ignores it.
 - Exercises are in French and English: both READMEs carry the same statement,
   each links to the other on its second line. The Notes live only in
   `README.md` (the moulinette reads them there), in either language. A
   notebook holds both languages and switches between them (see
   `tools/notebook/README.md`).
+- A trial `main` in a graded file goes under `#ifdef SCRATCH_MAIN` … `#endif`.
+  The moulinette never defines `SCRATCH_MAIN`, so it ignores that main; clangd
+  defines it (`compile_flags.txt`, `.clangd`) so the editor does not grey it out.
+- The statement is a short numbered list of steps the learner can follow
+  alone: link the exact pages to read or the exact questions to do, never a
+  vague "the chapter quizzes". Put the links in a sub-list, one per line,
+  so the README reads well in a terminal editor.
+- An exercise fits in one session of 1 hour: about 25 min of reading, 30 min
+  of code, 5 min of notes, with the time of each step in the statement. Only
+  that is graded; extra reading, chapter quizzes and Compiler Explorer go in an
+  "Optional, not graded" list, and practice quizzes go in the notebook.
+- Learner-facing text (READMEs, statements, PR descriptions) gives plain
+  commands, such as `scripts/moulinette.sh <folder>`; skills are for agents,
+  never link one there.
 - The root `README.md` index lists every exercise; update it in the same
   change.
 
@@ -40,7 +56,9 @@ review; the learner writes the code.
 Source: [<name>](<url>) · Week: S<n> · Level: ★|★★|★★★
 
 ## Statement
-<a few lines, in your own words>
+1. <step, in your own words>
+   - [<exact page>](<url>)
+2. <…>
 
 ## Build and test
 <commands>
@@ -58,7 +76,9 @@ C: `cc -std=c99 -Wall -Wextra -Werror`; C++: `c++ -std=c++23 -Wall -Wextra
 ## Workflow
 
 One exercise = one branch `ex/s<week>-<name>` from `main` + one draft PR,
-opened by the agent with the statement summary, the source and a checklist.
+opened by the agent with the statement summary, the source and a checklist,
+assigned to the learner, and labelled `exercise` (or `retry`), `week: S<n>`,
+`level: ★|★★|★★★` and `source: <name>` (create the label if it is missing).
 
 1. The learner pushes to the branch. The moulinette
    (`.github/workflows/moulinette.yml`, `scripts/moulinette.sh`) checks every
@@ -106,8 +126,17 @@ Every attempt: one review, `APPROVE` if OK or `REQUEST_CHANGES` if KO, with
 the grid (correctness, memory and UB, idiom, notes, style), a grade out of
 100 and the attempt number. Label `correction: ok` or `correction: ko`; on
 KO, convert the PR back to draft. A PR that reaches OK at the third attempt
-or later is OK **assisted**: say so in the review. Never push to an exercise branch, never
-merge. End every comment with the Claude Code footer.
+or later is OK **assisted**: say so in the review. Never push the learner's
+code, never merge. End every comment with the Claude Code footer.
+
+The grade is always explained. Points per criterion: correctness 40, memory
+and UB 20, idiom 15, style 15, notes 10. Every lost point is listed with its
+criterion and its cost; on a first-attempt KO, give only the criterion and the
+cost, not the location. The agent writes the same grid and breakdown in
+`CORRECTION.md` in the exercise folder, one section per attempt (date, PR,
+verdict, grade, table, lost points), and pushes it to the exercise branch:
+the only file it may push there. The squash-merge keeps it in the repository
+as a quick record.
 
 ## Retry
 

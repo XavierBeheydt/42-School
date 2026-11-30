@@ -1,0 +1,13 @@
+# clangd has no compile database here: compile_flags.txt gives the common
+# flags (paths relative to the repo root), this file adds the language.
+# SCRATCH_MAIN is defined so the editor shows the scratch main; the
+# moulinette never defines it.
+If:
+  PathMatch: .*\.(cpp|hpp)
+CompileFlags:
+  Add: [-xc++, -std=c++23]
+---
+If:
+  PathMatch: .*\.c
+CompileFlags:
+  Add: [-std=c99]

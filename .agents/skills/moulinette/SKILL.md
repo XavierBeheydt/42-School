@@ -26,7 +26,8 @@ Run it from the repository root. The exit code is 0 when every check is OK.
    analyzer, ★★ + cppcoreguidelines + modernize, ★★★ + performance +
    readability), warnings as errors; `-std=c++98` for `cpp-modules`.
 4. Build with `-Wall -Wextra -Werror` and ASan/UBSan, then run: `make` and
-   `make test` if there is a Makefile, otherwise each source with a `main`,
+   `make test` if a 42 project has a Makefile (a Makefile under `Training/` is
+   the learner's trial tooling and is ignored), otherwise each source with a `main`,
    fed by `<name>.in` when present, 10 s timeout.
 5. Unit tests `tests/*.test.cpp` (doctest), linked with the folder's sources
    that have no `main`, 30 s timeout.
