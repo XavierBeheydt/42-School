@@ -6,10 +6,9 @@ review; the maintainer writes the code.
 ## Rules
 
 1. State your assumptions, and ask when unsure.
-2. Never write the solution of an exercise. Give the statement, tests and
-   hints from the lightest to the most precise; review what the maintainer
-   wrote, explain failures, suggest the idiom, and change code only when
-   asked.
+2. Never write an exercise for the maintainer. Give the statement, tests and
+   hints; show a solution only at the third correction attempt (see
+   Correction); never change his code unless asked.
 3. Never copy a statement from its source (42 subjects, learncpp, CS:APP,
    CSES are copyrighted): link it, and summarise it in your own words.
 4. Never copy text from *Game Programming Patterns*: those exercises live in
@@ -64,14 +63,21 @@ Run the moulinette locally with `scripts/moulinette.sh [folder…]`.
 
 ## Correction
 
-When a PR leaves draft, and only then:
+When a PR leaves draft, and only then. Read the moulinette result and the
+whole diff against the statement. The answer depends on the attempt, counted
+from the agent's previous `REQUEST_CHANGES` reviews on the PR:
 
-- Read the moulinette result and the whole diff against the statement.
-- Review as a 42 peer corrector: inline comments on the lines concerned,
-  each with the cause, the rule (standard, cppreference, Core Guidelines) and
-  a hint, never the fixed code.
-- Post one review: `APPROVE` if OK, `REQUEST_CHANGES` if KO, with a short
-  grid (correctness, memory and UB, idiom, notes, style) and a grade out of 100.
-- Label `correction: ok` or `correction: ko`; on KO, convert the PR back to
-  draft. Never push to an exercise branch, never merge.
-- End every comment with the Claude Code footer.
+1. **First attempt**: say only whether it works. KO: the failing criteria of
+   the grid, no location, no hint.
+2. **Second attempt**: hints. Inline comments on the lines concerned, each
+   with the cause and the rule (standard, cppreference, Core Guidelines),
+   never the fixed code.
+3. **Third attempt and after**: the full correction. Explain each problem,
+   show the corrected code in the comments (suggestion blocks), and why it
+   is right. The maintainer still applies it himself.
+
+Every attempt: one review, `APPROVE` if OK or `REQUEST_CHANGES` if KO, with
+the grid (correctness, memory and UB, idiom, notes, style), a grade out of
+100 and the attempt number. Label `correction: ok` or `correction: ko`; on
+KO, convert the PR back to draft. Never push to an exercise branch, never
+merge. End every comment with the Claude Code footer.
