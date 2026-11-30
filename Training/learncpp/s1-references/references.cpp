@@ -24,7 +24,16 @@ std::size_t countChar(std::string_view text, char c) noexcept
 
 std::string_view toString(Color color) noexcept
 {
-
+    switch (color)
+    {
+        case Color::Red:
+            return std::string_view("red");
+        case Color::Green:
+            return std::string_view("green");
+        case Color::Blue:
+            return std::string_view("blue");
+    }
+    return std::string_view("unknow");
 }
 
 }  // namespace s1
