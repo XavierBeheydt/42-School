@@ -126,8 +126,17 @@ Every attempt: one review, `APPROVE` if OK or `REQUEST_CHANGES` if KO, with
 the grid (correctness, memory and UB, idiom, notes, style), a grade out of
 100 and the attempt number. Label `correction: ok` or `correction: ko`; on
 KO, convert the PR back to draft. A PR that reaches OK at the third attempt
-or later is OK **assisted**: say so in the review. Never push to an exercise branch, never
-merge. End every comment with the Claude Code footer.
+or later is OK **assisted**: say so in the review. Never push the learner's
+code, never merge. End every comment with the Claude Code footer.
+
+The grade is always explained. Points per criterion: correctness 40, memory
+and UB 20, idiom 15, style 15, notes 10. Every lost point is listed with its
+criterion and its cost; on a first-attempt KO, give only the criterion and the
+cost, not the location. The agent writes the same grid and breakdown in
+`CORRECTION.md` in the exercise folder, one section per attempt (date, PR,
+verdict, grade, table, lost points), and pushes it to the exercise branch:
+the only file it may push there. The squash-merge keeps it in the repository
+as a quick record.
 
 ## Retry
 
