@@ -1,15 +1,16 @@
 # AI Agents Instructions
 
-This repository holds the maintainer's own exercises. Agents teach and
-review; the maintainer writes the code.
+This repository holds the learner's own exercises. Agents teach and
+review; the learner writes the code.
 
 ## Rules
 
 1. State your assumptions, and ask when unsure.
-2. Never write the solution of an exercise. Give the statement, tests and
-   hints from the lightest to the most precise; review what the maintainer
-   wrote, explain failures, suggest the idiom, and change code only when
-   asked.
+2. The learner writes the solution code; agents never do. Agents write the
+   statement summary, the tests and the hints, and give a corrected version
+   only from the third correction attempt (see Correction). Never edit
+   the learner's code unless asked. A notebook may hold a solution, hidden
+   behind a button, since it is practice and is not graded.
 3. Never copy a statement from its source (42 subjects, learncpp, CS:APP,
    CSES are copyrighted): link it, and summarise it in your own words.
 4. Never copy text from *Game Programming Patterns*: those exercises live in
@@ -48,7 +49,73 @@ C: `cc -std=c99 -Wall -Wextra -Werror`; C++: `c++ -std=c++23 -Wall -Wextra
 
 ## Workflow
 
-One branch per change from `main` (`<type>/<short-description>`,
-Conventional Commits), squash-merged through a PR. One issue per week of the
-plan, with a checkbox per exercise. Commit only what the maintainer has
-reviewed.
+One exercise = one branch `ex/s<week>-<name>` from `main` + one draft PR,
+opened by the agent with the statement summary, the source and a checklist.
+
+1. The learner pushes to the branch. The moulinette
+   (`.github/workflows/moulinette.yml`, `scripts/moulinette.sh`) checks every
+   push: README Notes filled, norminette (42 C projects) or clang-format
+   (katas), clang-tidy, build with warnings as errors and ASan/UBSan, run,
+   unit tests.
+2. The learner marks the PR *Ready for review*: the exercise is handed in.
+3. The agent corrects (see Correction). KO: back to draft, the learner fixes
+   and marks it ready again. OK: the learner squash-merges, ticks the
+   week's issue and marks the exercise ✅ in the index.
+
+Run the moulinette locally with the [moulinette](.agents/skills/moulinette/SKILL.md)
+skill.
+
+## Tests and lint, by level
+
+The level in the README (`Level: ★|★★|★★★`) sets how strict the moulinette is.
+
+| Level | clang-tidy (warnings as errors) | Unit tests written by the agent in `tests/*.test.cpp` (doctest) |
+| --- | --- | --- |
+| ★ | bugprone, clang-analyzer | The nominal cases of the statement |
+| ★★ | + cppcoreguidelines, modernize | + edge cases (empty, one element, limits, invalid input) |
+| ★★★ | + performance, readability | + stress and complexity (large inputs under a timeout), no leak under ASan |
+
+The agent writes the tests in the draft PR before the learner codes, never
+the implementation. Tests link with the exercise's sources that have no
+`main`. 42 C projects keep norminette and their own tests.
+
+## Correction
+
+When a PR leaves draft, and only then. Read the moulinette result and the
+whole diff against the statement. The answer depends on the attempt, counted
+from the agent's previous `REQUEST_CHANGES` reviews on the PR:
+
+1. **First attempt**: say only whether it works. KO: the failing criteria of
+   the grid, no location, no hint.
+2. **Second attempt**: hints. Inline comments on the lines concerned, each
+   with the cause and the rule (standard, cppreference, Core Guidelines),
+   never the fixed code.
+3. **Third attempt and after**: the full correction. Explain each problem,
+   show the corrected code in the comments (suggestion blocks), and why it
+   is right. The learner still applies it.
+
+Every attempt: one review, `APPROVE` if OK or `REQUEST_CHANGES` if KO, with
+the grid (correctness, memory and UB, idiom, notes, style), a grade out of
+100 and the attempt number. Label `correction: ok` or `correction: ko`; on
+KO, convert the PR back to draft. A PR that reaches OK at the third attempt
+or later is OK **assisted**: say so in the review. Never push to an exercise branch, never
+merge. End every comment with the Claude Code footer.
+
+## Retry
+
+An exercise can be redone later to get a clean grade, typically an assisted
+one, a few days after (at the Saturday review or the next week):
+
+- New branch `ex/s<week>-<name>-r<n>` from `main` and a new draft PR, titled
+  `retry <n>:`; the attempt count restarts at 1.
+- The learner starts from an empty folder: the branch removes the previous
+  code (git history keeps it), the README Notes stay and are completed.
+- The index keeps the best clean grade; the retry PR links the previous one.
+
+## Skills
+
+Procedures live in `.agents/skills/<name>/SKILL.md`; use the matching one
+instead of improvising the command:
+
+- [moulinette](.agents/skills/moulinette/SKILL.md): run the exercise checks
+  locally, on given folders or on what changed.
