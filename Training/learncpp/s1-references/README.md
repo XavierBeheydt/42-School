@@ -37,31 +37,82 @@ A trial `main` in `references.cpp` goes under `#ifdef SCRATCH_MAIN` … `#endif`
 
 ## Notes
 
-In modern C++ contains two types of references:
+### Value categories
 
-- `lvalue` references: short for "_left value_" or "_locator value_", is an expression that evaluates to an identifiable object of function (or bit-field).
-  ```c++
-  int x{ 5 };
-  int y{ x }; // this is a lvalue and since the language introduce constants its a modifiable lvalue
-  const int z{ y }; // here is the non-modifiable lvalue
-  constexpr int a{ z }; // non-modifiable lvalue too
-  ```
+Every expression has a type and a **value category**. Two matter here:
 
-- `rvalue` references: short for "_right value_", is an expression that is not an **lvalue**.
-  ```c++
-  int return5() { return 5; }
+- **lvalue**: evaluates to an identifiable object (it has an address, it lives
+  after the expression). A variable name is an lvalue.
+  - modifiable: `int x{ 5 };`, then `x`
+  - non-modifiable: `const int z{ 5 };` or `constexpr int a{ 5 };`, then `z`, `a`
+- **rvalue**: evaluates to a value, not to an object you can name.
+  - literals: `5`
+  - a function returning by value: `return5()`
+  - a cast result: `static_cast<int>(d)`
+  - arithmetic: `x + 1`
 
-  int x{ 5 }; // this is a rvalue;
-  const double d{ x }; // this is a lvalue;
-  int y{ return5(); // this is a rvalue
-  int z{ static_cast<int>(d); // this is a rvalue
-  ```
-  
-> [!TIP]
-- Lvalue expressions evaluate to an identifiable object.
-- Rvalue expressions evaluate to a value.
+```cpp
+int return5() { return 5; }
 
-> [!NOTE]:
-References can be named by **compound type**.
-Prior to C++11, there were only two possible value categories: `lvalue` and `rvalue`.
-In C++11, three additional value categories (`glvalue`, `prvalue`, and `xvalue`) were added to support a new feature called move semantics.
+int x{ 5 };                   // 5 is an rvalue
+const double d{ x };          // x is an lvalue
+int y{ return5() };           // return5() is an rvalue
+int z{ static_cast<int>(d) }; // the cast is an rvalue
+```
+
+Before C++11 there were only these two. C++11 added `glvalue`, `prvalue`
+and `xvalue`, needed for move semantics (week 2).
+
+### References
+
+- A **reference** is an alias for an existing object, the **referent**.
+  Attaching it is **reference binding**; it can never be rebound later.
+- In `int&`, `int&` is the **reference type** and `int` the **referenced type**.
+- A reference must be initialised, and there is no null reference.
+- A **non-const lvalue reference** (`int&`) binds only to a modifiable lvalue
+  of the same type: not to a `const` object, not to an rvalue (`int& r{ 5 };`
+  does not compile), not to a `double`.
+- A **const lvalue reference** (`const int&`) binds to anything: modifiable or
+  const lvalues, rvalues, other types. For an rvalue or a conversion, a
+  temporary is created and its lifetime is extended to the reference's.
+
+### Pass by reference
+
+- Pass by value copies the argument. For a large object (`std::string`,
+  `std::vector`) that copy costs.
+- `T&`: no copy, and the function can modify the caller's object.
+- `const T&`: no copy, read only. The default for expensive types.
+- Cheap types (`int`, `double`, pointers, enums) stay by value.
+- For read-only text, `std::string_view` by value is usually better than
+  `const std::string&`.
+
+### Scoped enumerations (`enum class`)
+
+- `enum` is **unscoped**: enumerators leak into the enclosing scope and convert
+  implicitly to `int`, so two unrelated enums can be compared without error.
+- `enum class` is **scoped**: write `Color::red`, no implicit conversion to
+  `int`, comparing with another enum type does not compile.
+- `enum struct` is the same thing; `enum class` is the usual spelling.
+- `class` here has nothing to do with classes: like `static`, the keyword
+  means different things in different contexts.
+
+Getting the integer back:
+
+```cpp
+#include <iostream>
+#include <utility> // std::to_underlying (C++23)
+
+enum class Color { red, blue };
+
+int main()
+{
+    Color color{ Color::blue };
+    // std::cout << color;                  // does not compile
+    std::cout << static_cast<int>(color) << '\n';   // 1
+    std::cout << std::to_underlying(color) << '\n'; // 1, preferred in C++23
+}
+```
+
+When the conversion is frequent (enumerators as array indices), a unary
+`operator+` that returns `std::to_underlying(e)` shortens it to `+Color::blue`.
+It is a known trick, not a standard facility: use it sparingly.
