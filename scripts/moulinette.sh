@@ -8,6 +8,7 @@ set -uo pipefail
 CFLAGS=(-std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined -fno-omit-frame-pointer)
 CXXFLAGS=(-std=c++23 -Wall -Wextra -Werror -g -fsanitize=address,undefined -fno-omit-frame-pointer)
 failures=0
+ROOT=$(cd "$(dirname "$0")/.." && pwd)  # doctest is vendored in third_party/
 ok() { printf '  \033[32mOK\033[0m %s\n' "$1"; }
 ko() { printf '  \033[31mKO\033[0m %s\n' "$1"; failures=$((failures + 1)); }
 
@@ -41,7 +42,7 @@ check_style() {
 
 level() {
     local stars
-    stars=$(grep -m1 -o 'Level: ★*' "$1/README.md" | tr -cd '★' | wc -m)
+    stars=$(grep -m1 -o 'Level: ★*' "$1/README.md" | grep -o '★' | wc -l)
     echo $((stars > 0 ? stars : 1))
 }
 
@@ -68,7 +69,7 @@ run_tests() {
     [ ${#tests[@]} -eq 0 ] && return
     mapfile -t sources < <(find "$dir" -maxdepth 1 -name '*.cpp' | xargs -r grep -LE '^\s*int\s+main\s*\(')
     exe=$(mktemp)
-    c++ "${CXXFLAGS[@]}" -DDOCTEST_CONFIG_IMPLEMENT_WITH_MAIN -I"$dir" "${tests[@]}" "${sources[@]}" -o "$exe" \
+    c++ "${CXXFLAGS[@]}" -DDOCTEST_CONFIG_IMPLEMENT_WITH_MAIN -isystem "$ROOT/third_party" -I"$dir" "${tests[@]}" "${sources[@]}" -o "$exe" \
         2>/tmp/test.log && timeout 30 "$exe" >>/tmp/test.log 2>&1 \
         && ok "unit tests ($(grep -o '[0-9]* passed' /tmp/test.log | head -1))" || { tail -40 /tmp/test.log; ko "unit tests"; }
 }
@@ -93,7 +94,7 @@ build_and_run() {
         local input=/dev/null
         [ -f "${src%.*}.in" ] && input="${src%.*}.in"
         timeout 10 "$exe" <"$input" >/tmp/run.log 2>&1 && ok "run $src" || { tail -40 /tmp/run.log; ko "run $src"; }
-    done < <(grep -lE '^\s*int\s+main\s*\(' $(find "$dir" -maxdepth 1 -name '*.c' -o -maxdepth 1 -name '*.cpp') 2>/dev/null)
+    done < <(grep -lE '^\s*int\s+main\s*\(' $(find "$dir" -maxdepth 1 \( -name '*.c' -o -name '*.cpp' \)) 2>/dev/null)
 }
 
 dirs=("$@")
