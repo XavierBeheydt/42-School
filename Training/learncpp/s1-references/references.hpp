@@ -8,7 +8,7 @@ namespace s1
 {
 
 // Swaps the two values, through references.
-void swapInts(int &a, int &b) noexcept;
+void swapInts(int& a, int& b) noexcept;
 
 // Counts the occurrences of c in text, without copying it.
 std::size_t countChar(std::string_view text, char c) noexcept;

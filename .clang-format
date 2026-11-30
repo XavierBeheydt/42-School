@@ -1,4 +1,5 @@
-# Style of the C++ katas in Training/ (the same as AetherEngine). 42 C projects follow the Norm instead (norminette).
+# Style of the C++ katas in Training/ (AetherEngine's, except references stick to the type). 42 C projects follow the Norm instead (norminette).
+# Pointers stick to the name (int *p), references to the type (int& r).
 ---
 Language: Cpp
 BasedOnStyle: Google
@@ -7,7 +8,8 @@ ColumnLimit: 120
 BreakBeforeBraces: Allman
 AccessModifierOffset: -4
 PointerAlignment: Right
-ReferenceAlignment: Right
+ReferenceAlignment: Left
+DerivePointerAlignment: false
 AllowShortFunctionsOnASingleLine: None
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
