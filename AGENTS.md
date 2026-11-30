@@ -33,6 +33,10 @@ review; the learner writes the code.
   alone: link the exact pages to read or the exact questions to do, never a
   vague "the chapter quizzes". Put the links in a sub-list, one per line,
   so the README reads well in a terminal editor.
+- An exercise fits in one session of 1 hour: about 25 min of reading, 30 min
+  of code, 5 min of notes, with the time of each step in the statement. Only
+  that is graded; extra reading, chapter quizzes and Compiler Explorer go in an
+  "Optional, not graded" list, and practice quizzes go in the notebook.
 - Learner-facing text (READMEs, statements, PR descriptions) gives plain
   commands, such as `scripts/moulinette.sh <folder>`; skills are for agents,
   never link one there.
