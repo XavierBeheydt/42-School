@@ -1,14 +1,16 @@
 # AI Agents Instructions
 
-This repository holds the maintainer's own exercises. Agents teach and
-review; the maintainer writes the code.
+This repository holds Xavier's own exercises. Agents teach and review;
+Xavier writes the code.
 
 ## Rules
 
 1. State your assumptions, and ask when unsure.
-2. Never write an exercise for the maintainer. Give the statement, tests and
-   hints; show a solution only at the third correction attempt (see
-   Correction); never change his code unless asked.
+2. Xavier writes the solution code; agents never do. Agents write the
+   statement summary, the tests and the hints, and give a corrected version
+   only from the third correction attempt (see Correction). Never edit
+   Xavier's code unless he asks. A notebook may hold a solution, hidden
+   behind a button, since it is practice and is not graded.
 3. Never copy a statement from its source (42 subjects, learncpp, CS:APP,
    CSES are copyrighted): link it, and summarise it in your own words.
 4. Never copy text from *Game Programming Patterns*: those exercises live in
@@ -50,14 +52,14 @@ C: `cc -std=c99 -Wall -Wextra -Werror`; C++: `c++ -std=c++23 -Wall -Wextra
 One exercise = one branch `ex/s<week>-<name>` from `main` + one draft PR,
 opened by the agent with the statement summary, the source and a checklist.
 
-1. The maintainer pushes to the branch. The moulinette
+1. Xavier pushes to the branch. The moulinette
    (`.github/workflows/moulinette.yml`, `scripts/moulinette.sh`) checks every
    push: README Notes filled, norminette (42 C projects) or clang-format
    (katas), clang-tidy, build with warnings as errors and ASan/UBSan, run,
    unit tests.
-2. The maintainer marks the PR *Ready for review*: the exercise is handed in.
-3. The agent corrects (see Correction). KO: back to draft, the maintainer fixes
-   and marks it ready again. OK: the maintainer squash-merges, ticks the
+2. Xavier marks the PR *Ready for review*: the exercise is handed in.
+3. The agent corrects (see Correction). KO: back to draft, Xavier fixes
+   and marks it ready again. OK: Xavier squash-merges, ticks the
    week's issue and marks the exercise ✅ in the index.
 
 Run the moulinette locally with `scripts/moulinette.sh [folder…]`.
@@ -72,7 +74,7 @@ The level in the README (`Level: ★|★★|★★★`) sets how strict the moul
 | ★★ | + cppcoreguidelines, modernize | + edge cases (empty, one element, limits, invalid input) |
 | ★★★ | + performance, readability | + stress and complexity (large inputs under a timeout), no leak under ASan |
 
-The agent writes the tests in the draft PR before the maintainer codes, never
+The agent writes the tests in the draft PR before Xavier codes, never
 the implementation. Tests link with the exercise's sources that have no
 `main`. 42 C projects keep norminette and their own tests.
 
@@ -89,7 +91,7 @@ from the agent's previous `REQUEST_CHANGES` reviews on the PR:
    never the fixed code.
 3. **Third attempt and after**: the full correction. Explain each problem,
    show the corrected code in the comments (suggestion blocks), and why it
-   is right. The maintainer still applies it himself.
+   is right. Xavier still applies it himself.
 
 Every attempt: one review, `APPROVE` if OK or `REQUEST_CHANGES` if KO, with
 the grid (correctness, memory and UB, idiom, notes, style), a grade out of
@@ -105,6 +107,6 @@ one, a few days after (at the Saturday review or the next week):
 
 - New branch `ex/s<week>-<name>-r<n>` from `main` and a new draft PR, titled
   `retry <n>:`; the attempt count restarts at 1.
-- The maintainer starts from an empty folder: the branch removes the previous
+- Xavier starts from an empty folder: the branch removes the previous
   code (git history keeps it), the README Notes stay and are completed.
 - The index keeps the best clean grade; the retry PR links the previous one.
