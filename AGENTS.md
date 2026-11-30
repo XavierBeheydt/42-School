@@ -48,7 +48,30 @@ C: `cc -std=c99 -Wall -Wextra -Werror`; C++: `c++ -std=c++23 -Wall -Wextra
 
 ## Workflow
 
-One branch per change from `main` (`<type>/<short-description>`,
-Conventional Commits), squash-merged through a PR. One issue per week of the
-plan, with a checkbox per exercise. Commit only what the maintainer has
-reviewed.
+One exercise = one branch `ex/s<week>-<name>` from `main` + one draft PR,
+opened by the agent with the statement summary, the source and a checklist.
+
+1. The maintainer pushes to the branch. The moulinette
+   (`.github/workflows/moulinette.yml`, `scripts/moulinette.sh`) checks every
+   push: README Notes filled, norminette (42 C projects) or clang-format
+   (katas), build with warnings as errors and ASan/UBSan, run.
+2. The maintainer marks the PR *Ready for review*: the exercise is handed in.
+3. The agent corrects (see Correction). KO: back to draft, the maintainer fixes
+   and marks it ready again. OK: the maintainer squash-merges, ticks the
+   week's issue and marks the exercise ✅ in the index.
+
+Run the moulinette locally with `scripts/moulinette.sh [folder…]`.
+
+## Correction
+
+When a PR leaves draft, and only then:
+
+- Read the moulinette result and the whole diff against the statement.
+- Review as a 42 peer corrector: inline comments on the lines concerned,
+  each with the cause, the rule (standard, cppreference, Core Guidelines) and
+  a hint, never the fixed code.
+- Post one review: `APPROVE` if OK, `REQUEST_CHANGES` if KO, with a short
+  grid (correctness, memory and UB, idiom, notes, style) and a grade out of 100.
+- Label `correction: ok` or `correction: ko`; on KO, convert the PR back to
+  draft. Never push to an exercise branch, never merge.
+- End every comment with the Claude Code footer.

@@ -1,0 +1,27 @@
+# Moulinette: checks the exercises changed by a pull request, on every push.
+name: moulinette
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+jobs:
+  moulinette:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang-format clang-tidy
+          pipx install norminette
+      - name: Run the moulinette
+        env:
+          BASE: origin/${{ github.base_ref }}
+          CC: gcc
+          CXX: g++-14
+        run: |
+          sudo ln -sf "$(command -v g++-14)" /usr/local/bin/c++
+          scripts/moulinette.sh
