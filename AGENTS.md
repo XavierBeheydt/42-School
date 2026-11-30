@@ -29,6 +29,12 @@ review; the learner writes the code.
   `README.md` (the moulinette reads them there), in either language. A
   notebook holds both languages and switches between them (see
   `tools/notebook/README.md`).
+- The statement is a short numbered list of steps the learner can follow
+  alone: link the exact pages to read or the exact questions to do, never a
+  vague "the chapter quizzes".
+- Learner-facing text (READMEs, statements, PR descriptions) gives plain
+  commands, such as `scripts/moulinette.sh <folder>`; skills are for agents,
+  never link one there.
 - The root `README.md` index lists every exercise; update it in the same
   change.
 
@@ -40,7 +46,8 @@ review; the learner writes the code.
 Source: [<name>](<url>) · Week: S<n> · Level: ★|★★|★★★
 
 ## Statement
-<a few lines, in your own words>
+1. <step, in your own words, with the exact link>
+2. <…>
 
 ## Build and test
 <commands>
