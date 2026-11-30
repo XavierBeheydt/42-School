@@ -34,10 +34,10 @@ Run it from the repository root. The exit code is 0 when every check is OK.
 ## Tools
 
 `c++` must accept `-std=c++23` (g++ 14 or clang 18+), plus clang-format,
-clang-tidy, doctest headers and norminette. On Debian or Ubuntu:
+clang-tidy and norminette (doctest is vendored in `third_party/`). On Debian or Ubuntu:
 
 ```sh
-sudo apt install g++-14 clang-format clang-tidy doctest-dev pipx
+sudo apt install g++-14 clang-format clang-tidy pipx
 pipx install norminette
 ```
 
