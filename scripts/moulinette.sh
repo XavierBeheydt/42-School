@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Moulinette: checks every exercise folder given as argument (default: the folders changed since origin/main).
-# Per folder: README Notes filled; norminette for 42 C projects; clang-format for the katas;
-# build with warnings as errors and sanitizers, then run (make, make test, or each standalone source with a main).
+# Per folder: README Notes filled; norminette for 42 C projects; clang-format for the katas; clang-tidy, stricter
+# with the level (★, ★★, ★★★ in the README); build with warnings as errors and sanitizers, then run (make, make test,
+# or each standalone source with a main); unit tests in tests/*.test.cpp (doctest), linked with the sources.
 set -uo pipefail
 
 CFLAGS=(-std=c99 -Wall -Wextra -Werror -g -fsanitize=address,undefined -fno-omit-frame-pointer)
@@ -32,10 +33,44 @@ check_style() {
         [ ${#sources[@]} -eq 0 ] && return
         norminette "${sources[@]}" >/tmp/norm.log 2>&1 && ok "norminette" || { cat /tmp/norm.log; ko "norminette"; }
     elif [[ $dir == Training/* ]]; then
-        mapfile -t sources < <(find "$dir" -name '*.cpp' -o -name '*.hpp')
+        mapfile -t sources < <(find "$dir" \( -name '*.cpp' -o -name '*.hpp' \) -not -path '*/tests/*')
         [ ${#sources[@]} -eq 0 ] && return
         clang-format --dry-run --Werror "${sources[@]}" && ok "clang-format" || ko "clang-format (run: clang-format -i <files>)"
     fi
+}
+
+level() {
+    local stars
+    stars=$(grep -m1 -o 'Level: ★*' "$1/README.md" | tr -cd '★' | wc -m)
+    echo $((stars > 0 ? stars : 1))
+}
+
+# Lint tiers: 1 = bugs, 2 = + Core Guidelines and modern C++, 3 = + performance and readability, warnings as errors.
+TIDY_1='-*,bugprone-*,clang-analyzer-*,-bugprone-easily-swappable-parameters'
+TIDY_2="$TIDY_1,cppcoreguidelines-*,modernize-*,-modernize-use-trailing-return-type"
+TIDY_3="$TIDY_2,performance-*,readability-*,-readability-magic-numbers,-readability-identifier-length"
+
+check_lint() {
+    local dir=$1 lvl checks sources std=-std=c++23
+    [[ $dir == Common-Core/* && $dir != Common-Core/cpp-modules* ]] && return
+    [[ $dir == Common-Core/cpp-modules* ]] && std=-std=c++98
+    mapfile -t sources < <(find "$dir" -name '*.cpp' -not -path '*/tests/*')
+    [ ${#sources[@]} -eq 0 ] && return
+    lvl=$(level "$dir")
+    checks=TIDY_$lvl
+    clang-tidy --quiet --checks="${!checks}" --warnings-as-errors='*' "${sources[@]}" -- "$std" -I"$dir" \
+        >/tmp/tidy.log 2>&1 && ok "clang-tidy (tier $lvl)" || { grep -E 'warning|error' /tmp/tidy.log; ko "clang-tidy (tier $lvl)"; }
+}
+
+run_tests() {
+    local dir=$1 tests sources exe
+    mapfile -t tests < <(find "$dir/tests" -name '*.test.cpp' 2>/dev/null)
+    [ ${#tests[@]} -eq 0 ] && return
+    mapfile -t sources < <(find "$dir" -maxdepth 1 -name '*.cpp' | xargs -r grep -LE '^\s*int\s+main\s*\(')
+    exe=$(mktemp)
+    c++ "${CXXFLAGS[@]}" -DDOCTEST_CONFIG_IMPLEMENT_WITH_MAIN -I"$dir" "${tests[@]}" "${sources[@]}" -o "$exe" \
+        2>/tmp/test.log && timeout 30 "$exe" >>/tmp/test.log 2>&1 \
+        && ok "unit tests ($(grep -o '[0-9]* passed' /tmp/test.log | head -1))" || { tail -40 /tmp/test.log; ko "unit tests"; }
 }
 
 build_and_run() {
@@ -69,7 +104,9 @@ for dir in "${dirs[@]}"; do
     echo "== $dir"
     check_notes "$dir"
     check_style "$dir"
+    check_lint "$dir"
     build_and_run "$dir"
+    run_tests "$dir"
 done
 
 echo

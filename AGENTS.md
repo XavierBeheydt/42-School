@@ -53,13 +53,28 @@ opened by the agent with the statement summary, the source and a checklist.
 1. The maintainer pushes to the branch. The moulinette
    (`.github/workflows/moulinette.yml`, `scripts/moulinette.sh`) checks every
    push: README Notes filled, norminette (42 C projects) or clang-format
-   (katas), build with warnings as errors and ASan/UBSan, run.
+   (katas), clang-tidy, build with warnings as errors and ASan/UBSan, run,
+   unit tests.
 2. The maintainer marks the PR *Ready for review*: the exercise is handed in.
 3. The agent corrects (see Correction). KO: back to draft, the maintainer fixes
    and marks it ready again. OK: the maintainer squash-merges, ticks the
    week's issue and marks the exercise ✅ in the index.
 
 Run the moulinette locally with `scripts/moulinette.sh [folder…]`.
+
+## Tests and lint, by level
+
+The level in the README (`Level: ★|★★|★★★`) sets how strict the moulinette is.
+
+| Level | clang-tidy (warnings as errors) | Unit tests written by the agent in `tests/*.test.cpp` (doctest) |
+| --- | --- | --- |
+| ★ | bugprone, clang-analyzer | The nominal cases of the statement |
+| ★★ | + cppcoreguidelines, modernize | + edge cases (empty, one element, limits, invalid input) |
+| ★★★ | + performance, readability | + stress and complexity (large inputs under a timeout), no leak under ASan |
+
+The agent writes the tests in the draft PR before the maintainer codes, never
+the implementation. Tests link with the exercise's sources that have no
+`main`. 42 C projects keep norminette and their own tests.
 
 ## Correction
 
