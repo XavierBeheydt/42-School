@@ -68,7 +68,8 @@ C: `cc -std=c99 -Wall -Wextra -Werror`; C++: `c++ -std=c++23 -Wall -Wextra
 
 One exercise = one branch `ex/s<week>-<name>` from `main` + one draft PR,
 opened by the agent with the statement summary, the source and a checklist,
-and assigned to the learner.
+assigned to the learner, and labelled `exercise` (or `retry`), `week: S<n>`,
+`level: ★|★★|★★★` and `source: <name>` (create the label if it is missing).
 
 1. The learner pushes to the branch. The moulinette
    (`.github/workflows/moulinette.yml`, `scripts/moulinette.sh`) checks every
