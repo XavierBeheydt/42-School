@@ -12,7 +12,7 @@ ok() { printf '  \033[32mOK\033[0m %s\n' "$1"; }
 ko() { printf '  \033[31mKO\033[0m %s\n' "$1"; failures=$((failures + 1)); }
 
 exercise_dirs() {
-    git diff --name-only "${BASE:-origin/main}"...HEAD -- Training Common-Core ':!**/notebook.md' \
+    git diff --name-only "${BASE:-origin/main}"...HEAD -- Training Common-Core ':!**/*.md' \
         | xargs -r -n1 dirname | sort -u \
         | while read -r dir; do
             while [ "$dir" != . ] && [ ! -f "$dir/README.md" ]; do dir=$(dirname "$dir"); done
