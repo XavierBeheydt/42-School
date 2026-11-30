@@ -67,7 +67,8 @@ C: `cc -std=c99 -Wall -Wextra -Werror`; C++: `c++ -std=c++23 -Wall -Wextra
 ## Workflow
 
 One exercise = one branch `ex/s<week>-<name>` from `main` + one draft PR,
-opened by the agent with the statement summary, the source and a checklist.
+opened by the agent with the statement summary, the source and a checklist,
+and assigned to the learner.
 
 1. The learner pushes to the branch. The moulinette
    (`.github/workflows/moulinette.yml`, `scripts/moulinette.sh`) checks every
