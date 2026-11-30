@@ -31,7 +31,8 @@ review; the learner writes the code.
   `tools/notebook/README.md`).
 - The statement is a short numbered list of steps the learner can follow
   alone: link the exact pages to read or the exact questions to do, never a
-  vague "the chapter quizzes".
+  vague "the chapter quizzes". Put the links in a sub-list, one per line,
+  so the README reads well in a terminal editor.
 - Learner-facing text (READMEs, statements, PR descriptions) gives plain
   commands, such as `scripts/moulinette.sh <folder>`; skills are for agents,
   never link one there.
@@ -46,7 +47,8 @@ review; the learner writes the code.
 Source: [<name>](<url>) · Week: S<n> · Level: ★|★★|★★★
 
 ## Statement
-1. <step, in your own words, with the exact link>
+1. <step, in your own words>
+   - [<exact page>](<url>)
 2. <…>
 
 ## Build and test
