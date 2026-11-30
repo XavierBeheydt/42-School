@@ -63,11 +63,23 @@ check_lint() {
         >/tmp/tidy.log 2>&1 && ok "clang-tidy (tier $lvl)" || { grep -E 'warning|error' /tmp/tidy.log; ko "clang-tidy (tier $lvl)"; }
 }
 
+# A file has a main when it still has one once preprocessed: a main guarded by
+# `#ifdef SCRATCH_MAIN` (the learner's scratch main) does not count.
+has_main() {
+    local src=$1 cc=c++ out
+    [[ $src == *.c ]] && cc=cc
+    out=$("$cc" -E -P -I"$(dirname "$src")" -isystem "$ROOT/third_party" "$src" 2>/dev/null) || out=$(cat "$src")
+    grep -qE '(^|[^[:alnum:]_])int[[:space:]]+main[[:space:]]*\(' <<<"$out"
+}
+
 run_tests() {
-    local dir=$1 tests sources exe
+    local dir=$1 tests sources src exe
     mapfile -t tests < <(find "$dir/tests" -name '*.test.cpp' 2>/dev/null)
     [ ${#tests[@]} -eq 0 ] && return
-    mapfile -t sources < <(find "$dir" -maxdepth 1 -name '*.cpp' | xargs -r grep -LE '^\s*int\s+main\s*\(')
+    sources=()
+    for src in "$dir"/*.cpp; do
+        [ -f "$src" ] && ! has_main "$src" && sources+=("$src")
+    done
     exe=$(mktemp)
     c++ "${CXXFLAGS[@]}" -DDOCTEST_CONFIG_IMPLEMENT_WITH_MAIN -isystem "$ROOT/third_party" -I"$dir" "${tests[@]}" "${sources[@]}" -o "$exe" \
         2>/tmp/test.log && timeout 30 "$exe" >>/tmp/test.log 2>&1 \
@@ -94,7 +106,7 @@ build_and_run() {
         local input=/dev/null
         [ -f "${src%.*}.in" ] && input="${src%.*}.in"
         timeout 10 "$exe" <"$input" >/tmp/run.log 2>&1 && ok "run $src" || { tail -40 /tmp/run.log; ko "run $src"; }
-    done < <(grep -lE '^\s*int\s+main\s*\(' $(find "$dir" -maxdepth 1 \( -name '*.c' -o -name '*.cpp' \)) 2>/dev/null)
+    done < <(for src in "$dir"/*.c "$dir"/*.cpp; do [ -f "$src" ] && has_main "$src" && echo "$src"; done)
 }
 
 dirs=("$@")

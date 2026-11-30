@@ -33,6 +33,7 @@ En option, non noté, quand tu as le temps :
 
 Depuis la racine du repo : `scripts/moulinette.sh Training/learncpp/s1-references` (les mêmes vérifications que la CI).
 Extraits : `c++ -std=c++23 -Wall -Wextra -Werror fichier.cpp`.
+Un `main` d'essai dans `references.cpp` se met sous `#ifdef SCRATCH_MAIN` … `#endif` ; compile-le avec `c++ -std=c++23 -Wall -Wextra -Werror -DSCRATCH_MAIN references.cpp`. La moulinette l'ignore.
 
 ## Notes
 

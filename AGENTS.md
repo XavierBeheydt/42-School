@@ -29,6 +29,9 @@ review; the learner writes the code.
   `README.md` (the moulinette reads them there), in either language. A
   notebook holds both languages and switches between them (see
   `tools/notebook/README.md`).
+- A trial `main` in a graded file goes under `#ifdef SCRATCH_MAIN` … `#endif`.
+  The moulinette never defines `SCRATCH_MAIN`, so it ignores that main; clangd
+  defines it (`compile_flags.txt`, `.clangd`) so the editor does not grey it out.
 - The statement is a short numbered list of steps the learner can follow
   alone: link the exact pages to read or the exact questions to do, never a
   vague "the chapter quizzes". Put the links in a sub-list, one per line,

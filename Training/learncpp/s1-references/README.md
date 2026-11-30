@@ -33,6 +33,7 @@ Optional, not graded, when you have time:
 
 From the repository root: `scripts/moulinette.sh Training/learncpp/s1-references` (the same checks as the CI).
 Snippets: `c++ -std=c++23 -Wall -Wextra -Werror file.cpp`.
+A trial `main` in `references.cpp` goes under `#ifdef SCRATCH_MAIN` … `#endif`; build it with `c++ -std=c++23 -Wall -Wextra -Werror -DSCRATCH_MAIN references.cpp`. The moulinette ignores it.
 
 ## Notes
 
