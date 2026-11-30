@@ -88,9 +88,9 @@ run_tests() {
 
 build_and_run() {
     local dir=$1 src exe
-    # Only a committed Makefile counts, as in the CI: an untracked one is the
-    # learner's own scratch tooling (it may define SCRATCH_MAIN).
-    if [ -f "$dir/Makefile" ] && git -C "$dir" ls-files --error-unmatch Makefile >/dev/null 2>&1; then
+    # The Makefile is graded only for 42 projects. In Training/ it is the
+    # learner's own trial tooling (it may build the SCRATCH_MAIN main): ignored.
+    if [ -f "$dir/Makefile" ] && [[ $dir != *Training/* ]]; then
         make -C "$dir" >/tmp/make.log 2>&1 && ok "make" || { cat /tmp/make.log; ko "make"; return; }
         if make -C "$dir" -n test >/dev/null 2>&1; then
             make -C "$dir" test && ok "make test" || ko "make test"

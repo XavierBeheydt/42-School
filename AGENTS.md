@@ -24,8 +24,8 @@ review; the learner writes the code.
 - `Piscine/`, `Common-Core/`: 42 projects, one folder per project.
 - `Training/<source>/<exercise>/`: everything else, one folder per source.
 - Each exercise folder has a `README.md` in English (template below), its
-  French translation `README.fr.md`, its code, and a `Makefile` or build
-  command; it may add a `notebook.md`.
+  French translation `README.fr.md`, its code, and its build command; it may add a `notebook.md`. In `Training/`,
+  a `Makefile` is the learner's own trial tooling: the moulinette ignores it.
 - Exercises are in French and English: both READMEs carry the same statement,
   each links to the other on its second line. The Notes live only in
   `README.md` (the moulinette reads them there), in either language. A
