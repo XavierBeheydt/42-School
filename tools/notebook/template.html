@@ -200,33 +200,35 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
 .quiz-choice[data-s="pass"] { border-color: var(--ok); background: var(--ok-soft); }
 .quiz-choice[data-s="fail"] { border-color: var(--ko); background: var(--ko-soft); }
 .quiz-choice[data-s="hint"] { border-color: var(--ok); }
+.langbtn { font-weight: 600; min-width: 3.2em; }
 .quiz-expl { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
 <div class="page">
-  <nav class="rail" aria-label="Étapes"><h2>Étapes</h2><ol id="rail"></ol></nav>
+  <nav class="rail" aria-label="Steps"><h2 data-i18n="steps">Étapes</h2><ol id="rail"></ol></nav>
   <main id="main">
     <header class="top">
       <div class="eyebrow" id="eyebrow"></div>
       <h1 id="title"></h1>
       <div class="toolbar">
         <div class="meter"><div class="meter-bar"><i id="meter"></i></div><span class="meter-text" id="meter-text">0/0</span></div>
-        <button class="primary" id="run-all" type="button">Tester toutes les étapes</button>
-        <button id="copy-all" type="button">Copier tout mon code</button>
+        <button class="primary" id="run-all" type="button" data-i18n="runAll">Tester toutes les étapes</button>
+        <button id="copy-all" type="button" data-i18n="copyAll">Copier tout mon code</button>
         <div class="fsctl" role="group" aria-label="Taille du texte">
           <button id="fs-down" type="button" aria-label="Réduire le texte">A−</button>
           <span id="fs-val" class="fs-val">100 %</span>
           <button id="fs-up" type="button" aria-label="Agrandir le texte">A+</button>
         </div>
-        <label class="kmctl" for="keymap">Clavier
-          <select id="keymap"><option value="default">Standard</option><option value="vim">Vim</option><option value="emacs">Emacs</option></select>
+        <button id="lang" type="button" class="langbtn" aria-label="Language / Langue">EN</button>
+        <label class="kmctl" for="keymap"><span data-i18n="keyboard">Clavier</span>
+          <select id="keymap"><option value="default" data-i18n="standard">Standard</option><option value="vim">Vim</option><option value="emacs">Emacs</option></select>
         </label>
       </div>
     </header>
     <div id="cells"></div>
     <div id="copy-area" hidden></div>
-    <footer class="foot">Interpréteur C99 maison (MiniC), exécuté dans ce navigateur. Il couvre le C des exercices, pas toute la norme : en cas de doute, compile aussi avec <code>cc -Wall -Wextra -Werror</code> et passe <code>valgrind</code>. Ton code reste dans ce navigateur.</footer>
+    <footer class="foot" data-i18n-html="footer">Interpréteur C99 maison (MiniC), exécuté dans ce navigateur. Il couvre le C des exercices, pas toute la norme : en cas de doute, compile aussi avec <code>cc -Wall -Wextra -Werror</code> et passe <code>valgrind</code>. Ton code reste dans ce navigateur.</footer>
   </main>
 </div>
 
@@ -256,16 +258,57 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
     set(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) { /* storage unavailable */ } },
     del(k) { try { localStorage.removeItem(KEY + k); } catch (e) { /* storage unavailable */ } },
   };
+  const I18N = {
+    fr: { steps: 'Étapes', runAll: 'Tester toutes les étapes', copyAll: 'Copier tout mon code', keyboard: 'Clavier', standard: 'Standard',
+      footer: 'Interpréteur C99 maison (MiniC), exécuté dans ce navigateur. Il couvre le C des exercices, pas toute la norme : en cas de doute, compile aussi avec <code>cc -Wall -Wextra -Werror</code> et passe <code>valgrind</code>. Ton code reste dans ce navigateur.',
+      prelude: 'En-tête commun <span>· types et prototypes, inclus avant chaque cellule</span>', question: 'Question', todo: 'à faire', right: 'juste', wrong: 'faux',
+      sandbox: 'Bac à sable', free: 'libre', fullscreen: '⛶ Plein écran', quit: '✕ Quitter', fsTitle: 'Plein écran (Échap pour sortir, ou ✕ Quitter en Vim et Emacs)',
+      run: 'Exécuter', test: 'Tester', hint: 'Indice', seeTests: 'Voir les tests', testsLabel: 'Tests de l\'étape (lecture seule)', solution: 'Solution', oneSolution: 'Une solution possible',
+      useSol: 'Remplacer mon code par celle-ci', confirmSol: 'Confirmer : ton code sera écrasé', solCopied: 'Solution copiée dans la cellule ', enter: 'Entrée',
+      reset: 'Réinitialiser', confirmReset: 'Confirmer la remise à zéro', stepsDone: ' étapes validées',
+      pill: { todo: 'à faire', run: 'en cours…', pass: 'validé', fail: 'tests en échec', error: 'erreur', stale: 'modifié, à retester' },
+      kind: { syntax: 'Erreur de compilation', type: 'Erreur de compilation', memory: 'Erreur mémoire', runtime: 'Erreur à l\'exécution', limit: 'Exécution interrompue', internal: 'Bug de l\'interpréteur' },
+      error: 'Erreur', line: ', ligne ', at: 'à ', inFn: ', dans ', calledAt: '() appelée à ', warning: 'Avertissement', warnings: 'Avertissements',
+      passed: '✓ Étape validée', stopped: '✗ Le programme s\'est arrêté', noTest: '✗ Aucun test n\'a tourné', failed: (n) => '✗ ' + n + ' vérification' + (n > 1 ? 's' : '') + ' en échec', checks: ' vérifications',
+      got: 'obtenu ', expected: ' · attendu ', leak: (n, b) => 'Fuite mémoire : ' + n + ' bloc' + (n > 1 ? 's' : '') + ', ' + b + ' octets jamais libérés', noLeak: 'Mémoire : aucune fuite, aucun accès invalide',
+      leakAt: (n, fn) => n + ' octets alloués par ' + fn + ' à ', output: 'Sortie', noOutput: (c) => 'Programme terminé (code ' + c + '), sans sortie.',
+      copied: 'Code copié dans le presse-papiers', pasteC: 'Tout ton code, prêt à coller dans un fichier .c', fullCode: 'Code complet', seg: { cellule: 'cellule', 'en-tête': 'en-tête', tests: 'tests', 'outils de test': 'outils de test', 'bac à sable': 'bac à sable' } },
+    en: { steps: 'Steps', runAll: 'Test every step', copyAll: 'Copy all my code', keyboard: 'Keys', standard: 'Standard',
+      footer: 'Home-made C99 interpreter (MiniC), running in this browser. It covers the C of the exercises, not the whole standard: when in doubt, also compile with <code>cc -Wall -Wextra -Werror</code> and run <code>valgrind</code>. Your code stays in this browser.',
+      prelude: 'Shared header <span>· types and prototypes, included before every cell</span>', question: 'Question', todo: 'to do', right: 'right', wrong: 'wrong',
+      sandbox: 'Sandbox', free: 'free', fullscreen: '⛶ Full screen', quit: '✕ Exit', fsTitle: 'Full screen (Escape to leave, or ✕ Exit in Vim and Emacs)',
+      run: 'Run', test: 'Test', hint: 'Hint', seeTests: 'See the tests', testsLabel: 'Tests of this step (read-only)', solution: 'Solution', oneSolution: 'A possible solution',
+      useSol: 'Replace my code with this one', confirmSol: 'Confirm: your code will be overwritten', solCopied: 'Solution copied into cell ', enter: 'Enter',
+      reset: 'Reset', confirmReset: 'Confirm the reset', stepsDone: ' steps passed',
+      pill: { todo: 'to do', run: 'running…', pass: 'passed', fail: 'tests failing', error: 'error', stale: 'changed, test again' },
+      kind: { syntax: 'Compile error', type: 'Compile error', memory: 'Memory error', runtime: 'Runtime error', limit: 'Run stopped', internal: 'Interpreter bug' },
+      error: 'Error', line: ', line ', at: 'at ', inFn: ', in ', calledAt: '() called at ', warning: 'Warning', warnings: 'Warnings',
+      passed: '✓ Step passed', stopped: '✗ The program stopped', noTest: '✗ No test ran', failed: (n) => '✗ ' + n + ' check' + (n > 1 ? 's' : '') + ' failing', checks: ' checks',
+      got: 'got ', expected: ' · expected ', leak: (n, b) => 'Memory leak: ' + n + ' block' + (n > 1 ? 's' : '') + ', ' + b + ' bytes never freed', noLeak: 'Memory: no leak, no invalid access',
+      leakAt: (n, fn) => n + ' bytes allocated by ' + fn + ' at ', output: 'Output', noOutput: (c) => 'Program finished (code ' + c + '), no output.',
+      copied: 'Code copied to the clipboard', pasteC: 'All your code, ready to paste into a .c file', fullCode: 'Full code', seg: { cellule: 'cell', 'en-tête': 'header', tests: 'tests', 'outils de test': 'test helpers', 'bac à sable': 'sandbox' } },
+  };
+  let lang = nb.lang;
+  try { const l = localStorage.getItem('nb:lang'); if (I18N[l]) lang = l; } catch (e) { /* storage unavailable */ }
+  const t = (k) => (I18N[lang] || I18N.fr)[k];
+  const pick = (o, fb) => (o && (o[lang] || o[nb.lang] || Object.values(o)[0])) || fb;
+  const segLabel = (seg) => { const m = /^(cellule|tests|en-tête|outils de test|bac à sable)( .*)?$/.exec(seg || ''); return m ? t('seg')[m[1]] + (m[2] || '') : (seg || ''); };
   const hasCM = typeof window.CodeMirror === 'function';
   const md = (t) => (window.marked && marked.parse) ? marked.parse(t) : '<p>' + esc(t).replace(/\n\n/g, '</p><p>') + '</p>';
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function el(tag, attrs, html) { const e = document.createElement(tag); if (attrs) for (const k in attrs) { if (k === 'class') e.className = attrs[k]; else if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); } if (html != null) e.innerHTML = html; return e; }
   function toast(msg) { const t = el('div', { class: 'toast', role: 'status', text: msg }); document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
 
-  document.getElementById('title').textContent = nb.meta.title || 'Notebook';
-  document.getElementById('eyebrow').textContent = nb.meta.subtitle || '';
-
-  const PILL = { todo: 'à faire', run: 'en cours…', pass: 'validé', fail: 'tests en échec', error: 'erreur', stale: 'modifié, à retester' };
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    const m = nb.meta, en = lang === 'en';
+    document.getElementById('title').textContent = (en && m.title_en) || (!en && m.title_fr) || m.title || 'Notebook';
+    document.getElementById('eyebrow').textContent = (en && m.subtitle_en) || (!en && m.subtitle_fr) || m.subtitle || '';
+    document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-html]').forEach((n) => { n.innerHTML = t(n.dataset.i18nHtml); });
+    document.getElementById('lang').textContent = lang === 'fr' ? 'EN' : 'FR';
+  }
+  applyStatic();
   let focused = null;   // setter of the cell in full screen, if any
   let keymap = 'default';
   try { const k = localStorage.getItem('nb:keymap'); if (k === 'vim' || k === 'emacs') keymap = k; } catch (e) { /* storage unavailable */ }
@@ -319,15 +362,17 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
   const foot = main.querySelector('footer');
   const add = (node) => main.insertBefore(node, foot.previousElementSibling.id === 'copy-area' ? foot.previousElementSibling : foot);
 
+  function renderAll() {
   for (const cell of nb.cells) {
     if (cell.type === 'md') {
+      if (cell.l && cell.l !== lang) continue;
       const sec = el('section', { class: 'prose' }, md(cell.text)); add(sec);
       sec.querySelectorAll('h2').forEach((h) => rail.appendChild(el('li', { class: 'part', text: h.textContent })));
       continue;
     }
     if (cell.type === 'prelude') {
       const d = el('details', { class: 'prelude' });
-      d.appendChild(el('summary', null, 'En-tête commun <span>· types et prototypes, inclus avant chaque cellule</span>'));
+      d.appendChild(el('summary', null, t('prelude')));
       const host = el('div'); d.appendChild(host); add(d);
       const ed = roCode(host, cell.code);
       d.addEventListener('toggle', () => ed.refresh());
@@ -336,13 +381,16 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
     if (cell.type === 'exercise' || cell.type === 'sandbox') renderCell(cell);
     if (cell.type === 'quiz') renderQuiz(cell);
   }
+  }
+  renderAll();
 
   function renderQuiz(q) {
     const card = el('article', { class: 'cell quiz', id: 'cell-' + q.id });
     const head = el('div', { class: 'cell-head' });
     head.appendChild(el('span', { class: 'cell-id', text: q.id }));
-    head.appendChild(el('span', { class: 'cell-title', text: 'Question' }));
-    const pill = el('span', { class: 'pill', 'data-s': 'todo', text: 'à faire' });
+    head.appendChild(el('span', { class: 'cell-title', text: t('question') }));
+    const pill = el('span', { class: 'pill', 'data-s': 'todo', text: t('todo') });
+    q = Object.assign({ id: q.id }, pick(q.i18n, q));
     head.appendChild(pill); card.appendChild(head);
     const body = el('div', { class: 'quiz-body' });
     body.appendChild(el('div', { class: 'prose' }, md(q.question)));
@@ -357,7 +405,7 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
       buttons.forEach((b, j) => { b.dataset.s = j === i ? (q.choices[j].ok ? 'pass' : 'fail') : (q.choices[j].ok && !q.choices[i].ok ? 'hint' : ''); b.setAttribute('aria-checked', String(j === i)); });
       expl.hidden = false;
       const s = q.choices[i].ok ? 'pass' : 'fail';
-      pill.dataset.s = s; pill.textContent = s === 'pass' ? 'juste' : 'faux';
+      pill.dataset.s = s; pill.textContent = s === 'pass' ? t('right') : t('wrong');
       state[q.id] = s; if (!silent) store.set('quiz:' + q.id, String(i));
       dot.dataset.s = s;
       updateMeter();
@@ -365,7 +413,7 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
     body.appendChild(list); body.appendChild(expl); card.appendChild(body); add(card);
     const li = el('li'); const a = el('a', { href: '#cell-' + q.id });
     const dot = el('span', { class: 'dot', 'data-s': 'todo' });
-    a.appendChild(dot); a.appendChild(el('span', { text: q.id + ' · question' }));
+    a.appendChild(dot); a.appendChild(el('span', { text: q.id + ' · ' + t('question').toLowerCase() }));
     a.addEventListener('click', (e) => { e.preventDefault(); card.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     li.appendChild(a); rail.appendChild(li);
     const saved = store.get('quiz:' + q.id); if (saved !== null && q.choices[+saved]) answer(+saved, true);
@@ -376,10 +424,11 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
     const card = el('article', { class: 'cell', id: 'cell-' + id });
     const head = el('div', { class: 'cell-head' });
     head.appendChild(el('span', { class: 'cell-id', text: isSandbox ? 'main' : id }));
-    head.appendChild(el('span', { class: 'cell-title', text: isSandbox ? 'Bac à sable' : cell.title }));
-    const pill = el('span', { class: 'pill', 'data-s': 'todo', text: isSandbox ? 'libre' : 'à faire' });
+    const title = isSandbox ? t('sandbox') : pick(cell.titles, cell.title);
+    head.appendChild(el('span', { class: 'cell-title', text: title }));
+    const pill = el('span', { class: 'pill', 'data-s': 'todo', text: isSandbox ? t('free') : t('todo') });
     head.appendChild(pill);
-    const focusBtn = el('button', { class: 'ghost focus-btn', type: 'button', 'aria-pressed': 'false', title: 'Plein écran (Échap pour sortir, ou ✕ Quitter en Vim et Emacs)', text: '⛶ Plein écran' });
+    const focusBtn = el('button', { class: 'ghost focus-btn', type: 'button', 'aria-pressed': 'false', title: t('fsTitle'), text: t('fullscreen') });
     head.appendChild(focusBtn);
     card.appendChild(head);
     const host = el('div', { class: 'editor' }); card.appendChild(host);
@@ -391,7 +440,7 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
       onChange: (v) => { store.set('code:' + id, v); editors[id].clear(); if (state[id] === 'pass') setStatus(id, 'stale'); },
     });
     const actions = el('div', { class: 'cell-actions' });
-    const runBtn = el('button', { class: 'primary', type: 'button', text: isSandbox ? 'Exécuter' : 'Tester' });
+    const runBtn = el('button', { class: 'primary', type: 'button', text: isSandbox ? t('run') : t('test') });
     runBtn.addEventListener('click', run); actions.appendChild(runBtn);
     const reveals = {};
     const toggle = (name, label, build) => {
@@ -403,28 +452,28 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
       });
       actions.appendChild(b);
     };
-    if (!isSandbox && nb.hints[id]) toggle('hint', 'Indice', () => { const r = el('div', { class: 'reveal' }); r.appendChild(el('div', { class: 'label', text: 'Indice' })); r.appendChild(el('div', { class: 'prose' }, md(nb.hints[id]))); return r; });
-    if (!isSandbox && nb.tests[id]) toggle('tests', 'Voir les tests', () => { const r = el('div', { class: 'reveal' }); r.appendChild(el('div', { class: 'label', text: 'Tests de l\'étape (lecture seule)' })); const h = el('div'); r.appendChild(h); r._ed = roCode(h, nb.tests[id]); return r; });
-    if (!isSandbox && nb.solutions[id]) toggle('solution', 'Solution', () => {
+    if (!isSandbox && nb.hints[id]) toggle('hint', t('hint'), () => { const r = el('div', { class: 'reveal' }); r.appendChild(el('div', { class: 'label', text: t('hint') })); r.appendChild(el('div', { class: 'prose' }, md(pick(nb.hints[id], '')))); return r; });
+    if (!isSandbox && nb.tests[id]) toggle('tests', t('seeTests'), () => { const r = el('div', { class: 'reveal' }); r.appendChild(el('div', { class: 'label', text: t('testsLabel') })); const h = el('div'); r.appendChild(h); r._ed = roCode(h, nb.tests[id]); return r; });
+    if (!isSandbox && nb.solutions[id]) toggle('solution', t('solution'), () => {
       const r = el('div', { class: 'reveal' });
-      const lab = el('div', { class: 'label' }); lab.appendChild(document.createTextNode('Une solution possible'));
-      const use = el('button', { type: 'button', text: 'Remplacer mon code par celle-ci' });
+      const lab = el('div', { class: 'label' }); lab.appendChild(document.createTextNode(t('oneSolution')));
+      const use = el('button', { type: 'button', text: t('useSol') });
       let armed = false;
       use.addEventListener('click', () => {
-        if (!armed) { armed = true; use.textContent = 'Confirmer : ton code sera écrasé'; setTimeout(() => { armed = false; use.textContent = 'Remplacer mon code par celle-ci'; }, 4000); return; }
-        editors[id].set(nb.solutions[id]); toast('Solution copiée dans la cellule ' + id); armed = false; use.textContent = 'Remplacer mon code par celle-ci';
+        if (!armed) { armed = true; use.textContent = t('confirmSol'); setTimeout(() => { armed = false; use.textContent = t('useSol'); }, 4000); return; }
+        editors[id].set(nb.solutions[id]); toast(t('solCopied') + id); armed = false; use.textContent = t('useSol');
       });
       lab.appendChild(use); r.appendChild(lab);
       const h = el('div'); r.appendChild(h); r._ed = roCode(h, nb.solutions[id]); return r;
     });
     actions.appendChild(el('span', { class: 'spacer' }));
     actions.appendChild(modeLabel);
-    actions.appendChild(el('span', { class: 'hint-key' }, '<kbd>Ctrl</kbd>+<kbd>Entrée</kbd>'));
-    const reset = el('button', { class: 'ghost', type: 'button', text: 'Réinitialiser' });
+    actions.appendChild(el('span', { class: 'hint-key' }, '<kbd>Ctrl</kbd>+<kbd>' + t('enter') + '</kbd>'));
+    const reset = el('button', { class: 'ghost', type: 'button', text: t('reset') });
     let armedReset = false;
     reset.addEventListener('click', () => {
-      if (!armedReset) { armedReset = true; reset.textContent = 'Confirmer la remise à zéro'; setTimeout(() => { armedReset = false; reset.textContent = 'Réinitialiser'; }, 4000); return; }
-      armedReset = false; reset.textContent = 'Réinitialiser'; editors[id].set(cell.code); store.del('code:' + id); setStatus(id, 'todo'); resultBox.hidden = true;
+      if (!armedReset) { armedReset = true; reset.textContent = t('confirmReset'); setTimeout(() => { armedReset = false; reset.textContent = t('reset'); }, 4000); return; }
+      armedReset = false; reset.textContent = t('reset'); editors[id].set(cell.code); store.del('code:' + id); setStatus(id, 'todo'); resultBox.hidden = true;
     });
     actions.appendChild(reset);
     card.appendChild(actions);
@@ -432,7 +481,7 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
     const setFocus = (on) => {
       if (on && focused && focused !== setFocus) focused(false);
       card.classList.toggle('focus', on); document.body.classList.toggle('has-focus', on);
-      focusBtn.textContent = on ? '✕ Quitter' : '⛶ Plein écran'; focusBtn.setAttribute('aria-pressed', String(on));
+      focusBtn.textContent = on ? t('quit') : t('fullscreen'); focusBtn.setAttribute('aria-pressed', String(on));
       focused = on ? setFocus : null;
       editors[id].refresh(); if (on) editors[id].focus(); else card.scrollIntoView({ block: 'start' });
     };
@@ -442,7 +491,7 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
     if (!isSandbox) {
       const li = el('li'); const a = el('a', { href: '#cell-' + id });
       const dot = el('span', { class: 'dot', 'data-s': 'todo' });
-      a.appendChild(dot); a.appendChild(el('span', { text: id + ' · ' + cell.title.split(',')[0] + (cell.title.includes(',') ? '…' : '') }));
+      a.appendChild(dot); a.appendChild(el('span', { text: id + ' · ' + title.split(',')[0] + (title.includes(',') ? '…' : '') }));
       a.addEventListener('click', (e) => { e.preventDefault(); card.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
       li.appendChild(a); rail.appendChild(li); ui[id].dot = dot;
       setStatus(id, store.get('status:' + id) || 'todo');
@@ -452,22 +501,21 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
   function setStatus(id, s) {
     if (s !== 'run') { state[id] = s; store.set('status:' + id, s); }
     const u = ui[id]; if (!u || u.isSandbox) return;
-    u.pill.dataset.s = s; u.pill.textContent = PILL[s] || s;
+    u.pill.dataset.s = s; u.pill.textContent = t('pill')[s] || s;
     if (u.dot && s !== 'run') u.dot.dataset.s = s;
     updateMeter();
   }
   function updateMeter() {
     const ids = nb.exercises.map((e) => e.id).concat(nb.quizzes.map((q) => q.id)); const done = ids.filter((i) => state[i] === 'pass').length;
     document.getElementById('meter').style.width = (ids.length ? 100 * done / ids.length : 0) + '%';
-    document.getElementById('meter-text').textContent = done + '/' + ids.length + ' étapes validées';
+    document.getElementById('meter-text').textContent = done + '/' + ids.length + t('stepsDone');
   }
 
   /* ---------- running ---------- */
-  const KIND = { syntax: 'Erreur de compilation', type: 'Erreur de compilation', memory: 'Erreur mémoire', runtime: 'Erreur à l\'exécution', limit: 'Exécution interrompue', internal: 'Bug de l\'interpréteur' };
   function locNode(loc) {
     if (!loc) return document.createTextNode('');
     const m = /^cellule (.+)$/.exec(loc.seg || '');
-    const label = (loc.seg || '') + ', ligne ' + loc.line;
+    const label = segLabel(loc.seg) + t('line') + loc.line;
     if (m && editors[m[1]]) {
       const b = el('button', { class: 'locl', type: 'button', text: label });
       b.addEventListener('click', () => editors[m[1]].focusLine(loc.line));
@@ -483,15 +531,15 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
     const v = NbCore.verdict(res);
     if (mode === 'test') {
       const sum = el('div', { class: 'summary ' + (v.ok ? 'ok' : 'ko') });
-      sum.appendChild(document.createTextNode(v.ok ? '✓ Étape validée' : res.error ? '✗ Le programme s\'est arrêté' : v.total === 0 ? '✗ Aucun test n\'a tourné' : '✗ ' + v.failed + ' vérification' + (v.failed > 1 ? 's' : '') + ' en échec'));
-      sum.appendChild(el('small', { text: v.passed + '/' + v.total + ' vérifications' }));
+      sum.appendChild(document.createTextNode(v.ok ? t('passed') : res.error ? t('stopped') : v.total === 0 ? t('noTest') : t('failed')(v.failed)));
+      sum.appendChild(el('small', { text: v.passed + '/' + v.total + t('checks') }));
       box.appendChild(sum);
       if (res.checks.length) {
         const ul = el('ul', { class: 'checks' });
         for (const c of res.checks) {
           const li = el('li', { class: c.ok ? 'ok' : 'ko' });
           const body = el('span', { text: c.label });
-          if (!c.ok && c.got !== undefined) body.appendChild(el('span', { class: 'gx' }, 'obtenu <b>' + esc(c.got) + '</b> · attendu ' + esc(c.expected)));
+          if (!c.ok && c.got !== undefined) body.appendChild(el('span', { class: 'gx' }, t('got') + '<b>' + esc(c.got) + '</b>' + t('expected') + esc(c.expected)));
           li.appendChild(body); ul.appendChild(li);
         }
         box.appendChild(ul);
@@ -499,18 +547,18 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
     }
     if (res.error) {
       const e = res.error; const b = el('div', { class: 'box err', role: 'alert' });
-      b.appendChild(el('div', { class: 'k', text: KIND[e.kind] || 'Erreur' }));
+      b.appendChild(el('div', { class: 'k', text: t('kind')[e.kind] || t('error') }));
       b.appendChild(el('div', { class: 'm', text: e.msg }));
       if (e.loc) {
         const where = el('div', { class: 'trace' });
         const fn0 = e.trace && e.trace[0] ? e.trace[0].fn : null;
-        where.appendChild(document.createTextNode('à ')); where.appendChild(locNode(e.loc));
-        if (fn0) where.appendChild(document.createTextNode(', dans ' + fn0 + '()'));
+        where.appendChild(document.createTextNode(t('at'))); where.appendChild(locNode(e.loc));
+        if (fn0) where.appendChild(document.createTextNode(t('inFn') + fn0 + '()'));
         (e.trace || []).forEach((fr, i) => {
           if (!fr.from || fr.fn === 'main') return;
-          const line = el('div'); line.appendChild(document.createTextNode('↳ ' + fr.fn + '() appelée à '));
+          const line = el('div'); line.appendChild(document.createTextNode('↳ ' + fr.fn + t('calledAt')));
           line.appendChild(locNode(fr.from));
-          const caller = e.trace[i + 1]; if (caller) line.appendChild(document.createTextNode(', dans ' + caller.fn + '()'));
+          const caller = e.trace[i + 1]; if (caller) line.appendChild(document.createTextNode(t('inFn') + caller.fn + '()'));
           where.appendChild(line);
         });
         b.appendChild(where);
@@ -520,7 +568,7 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
     }
     if (res.warnings.length) {
       const b = el('div', { class: 'box warn' });
-      b.appendChild(el('div', { class: 'k', text: 'Avertissement' + (res.warnings.length > 1 ? 's' : '') }));
+      b.appendChild(el('div', { class: 'k', text: res.warnings.length > 1 ? t('warnings') : t('warning') }));
       for (const w of res.warnings.slice(0, 6)) { const d = el('div', { class: 'm' }); d.appendChild(document.createTextNode(w.msg + ' ')); if (w.loc) { d.appendChild(document.createTextNode('(')); d.appendChild(locNode(w.loc)); d.appendChild(document.createTextNode(')')); } b.appendChild(d); }
       box.appendChild(b);
     }
@@ -528,15 +576,15 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
       const leaks = res.leaks || [];
       const bytes = leaks.reduce((s, l) => s + l.size, 0);
       const h = el('div', { class: 'heap' + (leaks.length ? ' leak' : '') });
-      h.textContent = leaks.length ? 'Fuite mémoire : ' + leaks.length + ' bloc' + (leaks.length > 1 ? 's' : '') + ', ' + bytes + ' octets jamais libérés' : 'Mémoire : aucune fuite, aucun accès invalide';
+      h.textContent = leaks.length ? t('leak')(leaks.length, bytes) : t('noLeak');
       box.appendChild(h);
-      for (const l of leaks.slice(0, 5)) { const d = el('div', { class: 'heap leak' }); d.appendChild(document.createTextNode('  ' + l.size + ' octets alloués par ' + (l.fn || 'malloc') + ' à ')); d.appendChild(locNode(l.loc)); box.appendChild(d); }
+      for (const l of leaks.slice(0, 5)) { const d = el('div', { class: 'heap leak' }); d.appendChild(document.createTextNode('  ' + t('leakAt')(l.size, l.fn || 'malloc'))); d.appendChild(locNode(l.loc)); box.appendChild(d); }
     }
     if (res.stdout) {
-      box.appendChild(el('div', { class: 'stdout-label', text: 'Sortie' }));
+      box.appendChild(el('div', { class: 'stdout-label', text: t('output') }));
       box.appendChild(el('pre', { class: 'stdout', text: res.stdout }));
     } else if (mode === 'sandbox' && !res.error) {
-      box.appendChild(el('div', { class: 'heap', text: 'Programme terminé (code ' + res.exitCode + '), sans sortie.' }));
+      box.appendChild(el('div', { class: 'heap', text: t('noOutput')(res.exitCode) }));
     }
     return v;
   }
@@ -559,7 +607,7 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
   document.getElementById('run-all').addEventListener('click', async () => {
     let ok = 0;
     for (const ex of nb.exercises) { const v = await runTests(ex.id); if (v.ok) ok++; }
-    toast(ok + '/' + nb.exercises.length + ' étapes validées');
+    toast(ok + '/' + nb.exercises.length + t('stepsDone'));
   });
 
   document.getElementById('copy-all').addEventListener('click', () => {
@@ -570,12 +618,12 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
     const area = document.getElementById('copy-area');
     const show = () => {
       area.innerHTML = ''; area.hidden = false; area.className = 'copybox';
-      area.appendChild(el('div', { class: 'stdout-label', text: 'Tout ton code, prêt à coller dans un fichier .c' }));
-      const ta = el('textarea', { readonly: 'readonly', 'aria-label': 'Code complet' }); ta.value = text; area.appendChild(ta);
+      area.appendChild(el('div', { class: 'stdout-label', text: t('pasteC') }));
+      const ta = el('textarea', { readonly: 'readonly', 'aria-label': t('fullCode') }); ta.value = text; area.appendChild(ta);
       ta.focus(); ta.select(); area.scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
     try {
-      navigator.clipboard.writeText(text).then(() => toast('Code copié dans le presse-papiers'), show);
+      navigator.clipboard.writeText(text).then(() => toast(t('copied')), show);
     } catch (e) { show(); }
   });
 
@@ -606,6 +654,17 @@ details.prelude .CodeMirror { font-size: calc(11.5px * var(--fs)); line-height: 
     applyKeymap();
   });
   applyKeymap();
+  document.getElementById('lang').addEventListener('click', () => {
+    if (focused) focused(false);
+    lang = lang === 'fr' ? 'en' : 'fr';
+    try { localStorage.setItem('nb:lang', lang); } catch (e) { /* storage unavailable */ }
+    main.querySelectorAll(':scope > section.prose, :scope > details.prelude, :scope > article.cell').forEach((n) => n.remove());
+    rail.innerHTML = ''; cms.length = 0;
+    for (const k in editors) delete editors[k];
+    for (const k in ui) delete ui[k];
+    applyStatic(); renderAll(); updateMeter();
+    requestAnimationFrame(refreshAll);
+  });
   updateMeter();
   const refreshAll = () => { for (const k in editors) editors[k].refresh(); };
   requestAnimationFrame(refreshAll);

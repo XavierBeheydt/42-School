@@ -37,6 +37,18 @@ int x = 1; int &r = x; r = 5; std::cout << x;
 
 Exactly one choice is ticked; the text after `---` is the explanation.
 
+## Two languages
+
+Every notebook is in French and English; the **EN / FR** button switches.
+
+- Front matter: `title`, `title_en`, `subtitle`, `subtitle_en`, and
+  `locale: fr` for the default language.
+- Prose: wrap each language in `:::fr` … `:::` and `:::en` … `:::`.
+- Exercises: `title="…" title_en="…"`. Code, comments and test labels are in
+  English, shared by both languages.
+- Hints and quizzes: write the block twice, the second with `lang=en`, same
+  `for=` or `id=`. Quiz versions must list the same choices in the same order.
+
 ## Build and check
 
 ```sh
