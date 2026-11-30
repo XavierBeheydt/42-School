@@ -1,5 +1,7 @@
 # Data Lab
 
+**English** · [Français](README.fr.md)
+
 Source: [CS:APP labs](https://csapp.cs.cmu.edu/3e/labs.html), self-study handout · Week: S1 · Level: ★★
 
 ## Statement
