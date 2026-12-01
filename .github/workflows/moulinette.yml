@@ -1,9 +1,18 @@
 # Moulinette: checks the exercises changed by a pull request, on every push.
+# It starts only for exercise code of this repository (Training/,
+# Common-Core/), the moulinette script and the notebook tools. Project
+# exercises (Projects/) keep their code in the project, whose CI replaces the
+# moulinette: a PR that touches only Projects/ or docs does not start it.
 name: moulinette
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'Training/**'
+      - 'Common-Core/**'
+      - 'scripts/moulinette.sh'
+      - 'tools/notebook/**'
 
 jobs:
   moulinette:

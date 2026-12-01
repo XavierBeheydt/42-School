@@ -17,6 +17,9 @@ BASE=origin/ex/s1-foo scripts/moulinette.sh            # compare against another
 
 Run it from the repository root. The exit code is 0 when every check is OK.
 
+In CI, the workflow has a `paths` filter: a PR that touches only `Projects/`
+(project exercises, checked by the project's CI) or docs does not start it.
+
 ## What it checks, per folder
 
 1. README `## Notes` is filled.
