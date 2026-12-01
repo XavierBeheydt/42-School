@@ -8,6 +8,7 @@ algorithms, maths and computer architecture.
 | [Piscine/](Piscine/) | 42 Piscine projects |
 | [Common-Core/](Common-Core/) | 42 Common Core projects (libft, push_swap, philosophers, CPP Modules…) |
 | [Training/](Training/) | Exercises from other sources, one folder per source |
+| [Projects/](Projects/) | Exercises written in my own projects (AetherEngine), with their notes and corrections |
 
 ## How an exercise works
 
@@ -23,6 +24,10 @@ algorithms, maths and computer architecture.
 5. OK: I squash-merge, tick the week's issue and mark the exercise ✅ below.
    OK only at the 3rd attempt or later is *assisted* (🔁): I redo it later on a
    retry branch, from an empty folder, to get a clean grade.
+
+An exercise in one of my projects, such as AetherEngine, follows the same
+steps: the code is in the project, its CI replaces the moulinette, and this
+repository keeps the statement, the notes and the correction.
 
 Details for agents: [AGENTS.md](AGENTS.md).
 

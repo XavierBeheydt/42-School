@@ -23,6 +23,8 @@ review; the learner writes the code.
 
 - `Piscine/`, `Common-Core/`: 42 projects, one folder per project.
 - `Training/<source>/<exercise>/`: everything else, one folder per source.
+- `Projects/<project>/<exercise>/`: exercises written in one of the
+  learner's projects; the code stays in the project (see Project exercises).
 - Each exercise folder has a `README.md` in English (template below), its
   French translation `README.fr.md`, its code, and its build command; it may add a `notebook.md`. In `Training/`,
   a `Makefile` is the learner's own trial tooling: the moulinette ignores it.
@@ -148,6 +150,31 @@ one, a few days after (at the Saturday review or the next week):
 - The learner starts from an empty folder: the branch removes the previous
   code (git history keeps it), the README Notes stay and are completed.
 - The index keeps the best clean grade; the retry PR links the previous one.
+
+## Project exercises
+
+An exercise can be a feature of one of the learner's projects, such as
+AetherEngine: the learner writes it in the project, and this repository
+keeps its statement, notes and correction. The rest of this page applies,
+with these differences:
+
+- The project tracks it as an issue labelled `owner: human`; the code lives
+  on the project's branch and draft PR for that issue, and follows the
+  project's own `AGENTS.md`.
+- Preparing: in the project, the agent writes the public signature and the
+  tests, and leaves a `TODO-HUMAN: <instruction>` where the implementation
+  goes, with the smallest body that compiles, so that the tests build and
+  fail. The agent never fills a `TODO-HUMAN`.
+- Here, `Projects/<project>/<exercise>/` holds the READMEs, which link the
+  project's issue and PR, and `CORRECTION.md`; no code. Its branch and draft
+  PR are labelled `source: <project>`.
+- Checks: the project's CI replaces the moulinette, which ignores
+  `Projects/`.
+- Correction: the same attempts, grid and grade, on the diff of the
+  project's PR. The review with the verdict goes on this repository's PR;
+  the hints and the corrected code are comments on the lines of the
+  project's PR.
+- Done: the learner merges the project's PR, then squash-merges this one.
 
 ## Skills
 
