@@ -169,9 +169,7 @@ with these differences:
   project's issue and PR, and `CORRECTION.md`; no code. Its branch and draft
   PR are labelled `source: <project>`.
 - Checks: the project's CI replaces the moulinette. The moulinette
-  workflow does not start on a PR that touches only `Projects/` or docs,
-  and `scripts/moulinette.sh` skips any folder outside `Training/` and
-  `Common-Core/`.
+  workflow does not start on a PR that touches only `Projects/` or docs.
 - Correction: the same attempts, grid and grade, on the diff of the
   project's PR. The review with the verdict goes on this repository's PR;
   the hints and the corrected code are comments on the lines of the

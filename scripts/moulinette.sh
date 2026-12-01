@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Moulinette: checks every exercise folder given as argument (default: the folders changed since origin/main).
-# Only Training/ and Common-Core/ are graded here; Projects/ exercises are graded by their project's CI.
 # Per folder: README Notes filled; norminette for 42 C projects; clang-format for the katas; clang-tidy, stricter
 # with the level (★, ★★, ★★★ in the README); build with warnings as errors and sanitizers, then run (make, make test,
 # or each standalone source with a main); unit tests in tests/*.test.cpp (doctest), linked with the sources.
@@ -112,25 +111,11 @@ build_and_run() {
     done < <(for src in "$dir"/*.c "$dir"/*.cpp; do [ -f "$src" ] && has_main "$src" && echo "$src"; done)
 }
 
-# Graded here: Training/ and Common-Core/ exercises. Anything else, such as a
-# Projects/ exercise whose code lives in the project, is skipped.
-graded() {
-    case ${1#./} in
-        Training/?*|Common-Core/?*) return 0 ;;
-        *) return 1 ;;
-    esac
-}
-
 dirs=("$@")
 [ ${#dirs[@]} -eq 0 ] && mapfile -t dirs < <(exercise_dirs)
 [ ${#dirs[@]} -eq 0 ] && { echo "No exercise changed."; exit 0; }
 
 for dir in "${dirs[@]}"; do
-    dir=${dir%/}
-    if ! graded "$dir"; then
-        echo "== $dir: skipped (not a Training/ or Common-Core/ exercise; a Projects/ exercise is checked by its project's CI)"
-        continue
-    fi
     echo "== $dir"
     check_notes "$dir"
     check_style "$dir"
