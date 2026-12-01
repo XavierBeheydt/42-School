@@ -45,3 +45,4 @@ One row per exercise, newest week last. Status: ⬜ todo, 🟨 in progress, ✅ 
 | S1 | [Introductory Problems](Training/cses/introductory/) | ★ | [CSES](https://cses.fi/problemset/) | ⬜ | |
 | S1 | [`t_list` in C++](Training/kata/tlist-cpp/) | ★★★ | libft (bonus) | ⬜ | |
 | S1 | [std::formatter for Error](Projects/AetherEngine/error-formatter/) | ★★ | [AetherEngine](https://github.com/AIperture-Labs/AetherEngine/issues/68) | 🔁 | |
+| S1 | [One fileName function](Projects/AetherEngine/file-name/) | ★★ | [AetherEngine](https://github.com/AIperture-Labs/AetherEngine/issues/76) | ⬜ | |
