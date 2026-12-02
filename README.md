@@ -39,7 +39,7 @@ One row per exercise, newest week last. Status: ⬜ todo, 🟨 in progress, ✅ 
 | Week | Exercise | Level | Source | Status | Grade |
 | --- | --- | --- | --- | --- | --- |
 | S1 | [References, const, enum class](Training/learncpp/s1-references/) | ★ | [learncpp](https://www.learncpp.com/) | ⬜ | |
-| S1 | [CPP Module 00](Common-Core/cpp-modules/) | ★★ | 42 subject | ⬜ | |
+| S1 | [CPP Module 00](Common-Core/cpp-modules/cpp00/) | ★★ | 42 subject | ⬜ | |
 | S1 | [CPP Module 01](Common-Core/cpp-modules/) | ★★ | 42 subject | ⬜ | |
 | S1 | [Data Lab](Training/csapp/datalab/) | ★★ | [CS:APP labs](https://csapp.cs.cmu.edu/3e/labs.html) | ⬜ | |
 | S1 | [Introductory Problems](Training/cses/introductory/) | ★ | [CSES](https://cses.fi/problemset/) | ⬜ | |
